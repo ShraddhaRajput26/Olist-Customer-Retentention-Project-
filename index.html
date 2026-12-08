@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist Retention Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: nude studio. Sand canvas, ivory cards, mocha data, one terracotta highlight, plum for risk.
+   Layout: left rail (pages + filters) and a working area of linked views. */
+:root{
+  color-scheme: light;
+  --bg:#efe6dc; --card:#fbf7f2; --soft:#f3eadf; --ink:#2e2420; --ink2:#76665b; --line:#e0d3c5; --grid:#eadfd2;
+  --c1:#6e5a4c; --hi:#d4572b; --risk:#8d3a63; --good:#5f7f52; --mute:#d8c9ba;
+  --w0:#f3e9de; --w1:#e3c9b2; --w2:#c79b7c; --w3:#9c6a4f; --w4:#6a4332;
+  --r0:#f3e9de; --r1:#e6c6c4; --r2:#c98a9d; --r3:#9d4e72; --r4:#6b2a4a;
+  --shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -18px rgba(70,45,30,.35);
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --font:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#1a1411; --card:#241c18; --soft:#2d231e; --ink:#f2e8de; --ink2:#b5a398; --line:#3a2e28; --grid:#31261f;
+    --c1:#d8c3b0; --hi:#f26a3d; --risk:#d27aa6; --good:#9bbd88; --mute:#4a3b32;
+    --w0:#2c231e; --w1:#5a4132; --w2:#8c6044; --w3:#c4814f; --w4:#f0a874;
+    --r0:#2c231e; --r1:#55303f; --r2:#8a3f5f; --r3:#c0588a; --r4:#ee86b3;
+    --shadow:0 10px 30px -18px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#1a1411; --card:#241c18; --soft:#2d231e; --ink:#f2e8de; --ink2:#b5a398; --line:#3a2e28; --grid:#31261f;
+  --c1:#d8c3b0; --hi:#f26a3d; --risk:#d27aa6; --good:#9bbd88; --mute:#4a3b32;
+  --w0:#2c231e; --w1:#5a4132; --w2:#8c6044; --w3:#c4814f; --w4:#f0a874;
+  --r0:#2c231e; --r1:#55303f; --r2:#8a3f5f; --r3:#c0588a; --r4:#ee86b3;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.7);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 18px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,var(--card));display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-family:var(--display);font-size:18px;display:block;line-height:1.1}
+.brand span{color:var(--ink2);font-size:12px}
+.nav{display:grid;gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--ink2);font-weight:600;transition:background .15s,color .15s}
+.nav button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{background:var(--soft);color:var(--ink)}
+.nav button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.blk h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--card);border:0;border-radius:999px;padding:4px 6px 4px 10px;font-weight:600;font-size:12px;cursor:pointer}
+.chip i{font-style:normal;opacity:.7}
+.hint{color:var(--ink2);font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row label{display:grid;gap:4px;font-size:11px;color:var(--ink2);font-weight:600}
+select{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;min-height:36px;cursor:pointer;width:100%}
+.btns{display:flex;gap:8px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;min-height:36px;flex:1}
+.btn:hover{border-color:var(--c1)}
+.grow{flex:1}
+.src{color:var(--ink2);font-size:11px;line-height:1.5}
+main{padding:24px 28px 40px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head h1{font-family:var(--display);font-size:32px;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.head p{color:var(--ink2);margin-top:6px;max-width:62ch}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{background:transparent;border:0;border-radius:9px;padding:6px 10px;font-weight:600;font-size:12px;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(60,40,25,.18)}
+section.page{display:none}
+section.page.on{display:block;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em}
+.card .sub{color:var(--ink2);font-size:12px;margin:2px 0 12px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpis.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:0}
+.kpi.hi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--hi)}
+.kl{color:var(--ink2);font-size:12px;font-weight:600}
+.kv{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
+.ks{color:var(--ink2);font-size:12px;margin-top:1px}
+.kpi svg.spark{position:absolute;right:10px;bottom:12px;width:56px;height:22px;opacity:.9}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--font);fill:var(--ink2);font-size:11px}
+svg text.v{fill:var(--ink);font-weight:600}
+svg text.w{fill:#fff;font-weight:700}
+svg .click{cursor:pointer}
+svg .tile{transition:opacity .15s,stroke-width .15s}
+.lh-dim{opacity:.28!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--ink2);font-size:12px;margin-bottom:8px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ramp{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12px;margin-top:8px}
+.ramp .g{flex:1;max-width:220px;height:10px;border-radius:6px}
+.ramp .g.w{background:linear-gradient(90deg,var(--w0),var(--w1),var(--w2),var(--w3),var(--w4))}
+.ramp .g.r{background:linear-gradient(90deg,var(--r0),var(--r1),var(--r2),var(--r3),var(--r4))}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:right;color:var(--ink2);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t td{text-align:right;padding:8px;border-bottom:1px solid var(--grid)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.sel td{background:color-mix(in srgb,var(--hi) 11%,var(--card))}
+table.t tr.click{cursor:pointer}
+.scroll{overflow-x:auto}
+.heat{border-collapse:separate;border-spacing:3px;font-size:12px;width:100%;min-width:640px}
+.heat th{color:var(--ink2);font-weight:600;padding:2px 4px;text-align:center}
+.heat th.r{text-align:right;padding-right:8px;white-space:nowrap}
+.heat td{height:30px;text-align:center;border-radius:6px;font-weight:600;min-width:42px;transition:transform .12s}
+.heat td.na{background:transparent}
+.heat td.hc{box-shadow:inset 0 0 0 2px var(--ink)}
+.heat.nonum td{font-size:0}
+.heat tr.avg td{height:26px;font-weight:700}
+.toggle{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-size:12px;cursor:pointer;margin-bottom:8px}
+.insights{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.insights li{padding-left:16px;position:relative}
+.insights li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--c1)}
+.insights li.hi::before{background:var(--hi)}
+.fn{display:grid;grid-template-columns:140px 1fr 110px;gap:10px;align-items:center;margin:10px 0}
+.fn .fl{font-weight:600}
+.fn .fbar{height:22px;background:var(--soft);border-radius:8px;overflow:hidden}
+.fn .fbar span{display:block;height:100%;border-radius:8px;background:var(--c1);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.fn .fbar span.h{background:var(--hi)}
+.fn .fv{text-align:right;font-weight:600}
+.big{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.02em}
+.big.hi{color:var(--hi)}
+.slider{display:grid;gap:6px;margin:12px 0 14px}
+.slider .r2{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px}
+.slider input[type=range]{width:100%;accent-color:var(--hi)}
+.note{color:var(--ink2);font-size:12px}
+ul.plain{margin:0;padding-left:18px;color:var(--ink2);font-size:13px}
+ul.plain li{margin:4px 0}
+.cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:var(--card)}
+#tip{position:fixed;display:none;z-index:50;pointer-events:none;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 11px;box-shadow:0 8px 22px rgba(0,0,0,.28);font-size:12px;max-width:270px;line-height:1.4}
+#tip b{font-weight:700}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  main{padding:18px 16px 34px}
+}
+@media (max-width:560px){.kpis,.kpis.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{font-size:22px}.head h1{font-size:26px}.fn{grid-template-columns:100px 1fr 80px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail">
+  <div class="brand">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--ink)"/><rect x="8" y="17" width="4" height="9" rx="2" fill="var(--card)"/><rect x="15" y="11" width="4" height="15" rx="2" fill="var(--card)"/><rect x="22" y="7" width="4" height="19" rx="2" fill="var(--hi)"/></svg>
+    <div><b>Retention Studio</b><span>Olist e-commerce</span></div>
+  </div>
+  <nav class="nav" role="tablist" aria-label="Pages">
+    <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Command center</button>
+    <button role="tab" data-tab="segments" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.3.2 3.7 1.7 4 4.2"/></svg>Customer segments</button>
+    <button role="tab" data-tab="retention" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="10" y="3" width="5" height="5" rx="1.2"/><rect x="17" y="3" width="4" height="5" rx="1.2"/><rect x="3" y="10" width="5" height="5" rx="1.2"/><rect x="10" y="10" width="5" height="5" rx="1.2"/><rect x="3" y="17" width="5" height="4" rx="1.2"/></svg>Retention heatmap</button>
+    <button role="tab" data-tab="delivery" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Delivery and reviews</button>
+    <button role="tab" data-tab="what-if" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>What-if revenue</button>
+  </nav>
+  <div class="blk"><h3>States</h3><div class="chips" id="chips"></div><p class="hint" id="chipHint">All states. Click the map, a bar or a bubble to focus.</p></div>
+  <div class="blk"><h3>Period</h3>
+    <div class="row"><label>From<select id="mFrom"></select></label><label>To<select id="mTo"></select></label></div>
+    <p class="hint" style="margin-top:6px">Tip: drag across a timeline to pick a period, double-click to reset.</p></div>
+  <div class="btns"><button class="btn" id="reset" type="button">Reset</button><button class="btn" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button></div>
+  <div class="grow"></div>
+  <p class="src">Olist Brazilian E-Commerce (Kaggle). Delivered orders, Jan 2017 to Aug 2018, in Brazilian reais. Months before 2017 hold under 300 orders and are left out.</p>
+</aside>
+
+<main>
+  <div class="head"><div><h1 id="pgTitle">Command center</h1><p id="pgSub"></p></div>
+    <div class="seg" id="metricSeg" role="group" aria-label="Metric"></div></div>
+
+  <section class="page on" id="p-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card c7"><h2 id="tlTitle">Revenue by month</h2><div class="sub" id="tlSub"></div><div id="tl"></div></div>
+      <div class="card c5"><h2 id="mapTitle">Brazil at a glance</h2><div class="sub">Each tile is a state. Click to focus, hover to link views.</div><div id="map"></div>
+        <div class="ramp"><span id="mapLo"></span><span class="g w" id="mapRamp"></span><span id="mapHi"></span></div></div>
+      <div class="card c6"><h2 id="rankTitle">Top states</h2><div class="sub">Follows the metric above</div><div id="rank"></div></div>
+      <div class="card c6"><h2>Customer journey</h2><div class="sub" id="fnSub"></div><div id="funnel"></div></div>
+      <div class="card c12"><h2>What stands out</h2><ul class="insights" id="insO" style="margin-top:10px"></ul></div>
+      <div class="card c12" id="cmpCard"><h2>Compare states</h2><div class="sub" id="cmpSub"></div><div class="scroll"><table class="t cmp" id="cmp"></table></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-segments">
+    <div class="grid">
+      <div class="card c7"><h2>Opportunity matrix</h2><div class="sub">Where each segment sits on spend and time since last order. Bubble size is customer count. Click to select.</div><div id="matrix"></div></div>
+      <div class="card c5"><h2 id="sgTitle">Segment</h2><div class="sub" id="sgSub"></div><div id="sgDetail"></div><p class="note" id="sgNote" style="margin-top:12px"></p></div>
+      <div class="card c5"><h2>Revenue treemap</h2><div class="sub">Area is revenue share</div><div id="tree"></div></div>
+      <div class="card c7"><h2>Segment table</h2><div class="scroll"><table class="t" id="sgTable"></table></div></div>
+      <div class="card c12"><h2>What stands out</h2><ul class="insights" id="insS" style="margin-top:10px"></ul></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-retention">
+    <div class="kpis n4" id="rKpis"></div>
+    <div class="grid">
+      <div class="card c12"><h2>Monthly cohort retention</h2>
+        <div class="sub">Percent of a cohort's customers who ordered again in each month after their first order. Not affected by the filters.</div>
+        <label class="toggle"><input type="checkbox" id="showNum" checked> Show numbers</label>
+        <div class="scroll"><table class="heat" id="heat"></table></div>
+        <div class="ramp"><span>0%</span><span class="g w"></span><span id="heatMax"></span></div></div>
+      <div class="card c6"><h2>Average return by months since first order</h2><div class="sub">A flat line means no loyalty curve is building</div><div id="curve"></div></div>
+      <div class="card c6"><h2>What stands out</h2><ul class="insights" id="insR" style="margin-top:10px"></ul></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-delivery">
+    <div class="kpis n4" id="dKpis"></div>
+    <div class="grid">
+      <div class="card c8"><h2>Speed vs satisfaction by state</h2><div class="sub">Each bubble is a state with 150+ orders. Size is orders, colour is late rate. Click to focus.</div><div id="bubble"></div>
+        <div class="ramp"><span>Fewer late</span><span class="g r"></span><span>More late</span></div></div>
+      <div class="card c4"><h2>Average review</h2><div class="sub">On-time vs late orders</div><div id="revCols"></div></div>
+      <div class="card c7"><h2>Late delivery rate by month</h2><div class="sub" id="lateSub"></div><div id="lateTl"></div></div>
+      <div class="card c5"><h2>Slowest states</h2><div class="sub">Average delivery days, states with 300+ orders</div><div id="slow"></div></div>
+      <div class="card c12"><h2>What stands out</h2><ul class="insights" id="insD" style="margin-top:10px"></ul></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-what-if">
+    <div class="grid">
+      <div class="card c6"><h2>If repeat purchases rise</h2><div class="sub" id="w1Sub"></div>
+        <div class="slider"><div class="r2"><span>Increase in repeat rate</span><b id="w1Val"></b></div><input type="range" id="pp" min="0" max="10" step="0.5" value="1" aria-label="Increase in repeat rate in percentage points"></div>
+        <div class="big hi" id="w1Out"></div><p class="note" id="w1Det"></p><div id="curve1" style="margin-top:12px"></div></div>
+      <div class="card c6"><h2>If lapsed high-value customers return</h2><div class="sub" id="w2Sub"></div>
+        <div class="slider"><div class="r2"><span>Win-back rate</span><b id="w2Val"></b></div><input type="range" id="wb" min="0" max="20" step="1" value="5" aria-label="Win-back rate in percent"></div>
+        <div class="big hi" id="w2Out"></div><p class="note" id="w2Det"></p><div id="curve2" style="margin-top:12px"></div></div>
+      <div class="card c6"><h2>Repeat-rate scenarios, all states</h2><div class="scroll"><table class="t" id="sc1" style="margin-top:8px"></table></div></div>
+      <div class="card c6"><h2>Win-back scenarios, all states</h2><div class="scroll"><table class="t" id="sc2" style="margin-top:8px"></table></div></div>
+      <div class="card c12"><h2>Assumptions</h2><ul class="plain" style="margin-top:8px">
+        <li>Each extra repeat customer places one more order worth the average order value.</li>
+        <li>Win-back customers spend what the segment spent on average.</li>
+        <li>Campaign costs and discounts are not included.</li>
+        <li>These are scenarios, not forecasts. The repeat-purchase model is weak, so treat win-back rates as illustrative.</li>
+        <li>This page uses all months and follows the state filter.</li></ul></div>
+    </div>
+  </section>
+</main>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const D = {"monthsAll":["2016-10","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08"],"states":["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"],"orders":[["2016-10","AL",0,1,1,76.6,4.0,1,33,1],["2016-10","BA",0,3,3,321.01,13.0,3,61,3],["2016-10","CE",0,6,6,1885.38,29.0,6,161,6],["2016-10","DF",0,6,6,1200.11,19.0,6,135,6],["2016-10","ES",0,3,3,991.81,12.0,3,74,3],["2016-10","GO",0,7,7,1056.12,33.0,7,95,7],["2016-10","MA",1,1,1,264.08,0.0,0,64,1],["2016-10","MA",0,3,3,734.77,14.0,3,48,3],["2016-10","MG",0,35,34,4959.82,128.0,34,675,35],["2016-10","MT",0,1,1,101.44,5.0,1,7,1],["2016-10","PA",0,4,4,1283.09,17.0,4,109,4],["2016-10","PB",0,1,1,74.74,5.0,1,37,1],["2016-10","PE",0,6,6,1543.95,26.0,6,106,6],["2016-10","PI",0,1,1,246.09,4.0,1,27,1],["2016-10","PR",0,19,19,2580.35,74.0,19,317,19],["2016-10","RJ",0,40,40,8992.31,154.0,39,747,40],["2016-10","RN",0,4,4,881.34,20.0,4,108,4],["2016-10","RR",0,1,1,69.02,4.0,1,8,1],["2016-10","RS",0,17,17,2898.11,69.0,17,313,17],["2016-10","SC",0,9,9,2500.72,35.0,9,160,9],["2016-10","SE",0,3,3,345.92,14.0,3,90,3],["2016-10","SP",1,2,2,198.86,5.0,2,123,2],["2016-10","SP",0,92,91,13361.07,367.0,92,1573,92],["2016-12","PR",0,1,1,19.62,5.0,1,4,1],["2017-01","AC",0,2,1,723.15,4.0,2,40,2],["2017-01","AL",0,2,2,454.36,6.0,2,30,2],["2017-01","BA",1,1,1,197.59,2.0,1,57,1],["2017-01","BA",0,23,22,4127.78,94.0,23,291,23],["2017-01","CE",1,1,1,58.74,1.0,1,103,1],["2017-01","CE",0,7,7,1026.39,31.0,7,97,7],["2017-01","DF",1,2,2,283.49,4.0,2,126,2],["2017-01","DF",0,11,11,1821.26,41.0,11,144,11],["2017-01","ES",1,1,1,29.42,1.0,1,40,1],["2017-01","ES",0,8,8,981.36,35.0,8,105,8],["2017-01","GO",0,18,17,4658.29,79.0,18,222,18],["2017-01","MA",1,1,1,90.61,1.0,1,70,1],["2017-01","MA",0,5,5,625.86,24.0,5,75,5],["2017-01","MG",0,102,100,18070.63,438.0,101,1056,102],["2017-01","MS",0,1,1,170.36,5.0,1,11,1],["2017-01","MT",0,9,9,1922.78,29.0,9,138,9],["2017-01","PA",0,10,10,1522.92,44.0,10,145,10],["2017-01","PB",0,2,2,463.13,9.0,2,21,2],["2017-01","PE",1,1,1,240.89,1.0,1,42,1],["2017-01","PE",0,8,8,1911.04,33.0,7,139,8],["2017-01","PI",0,7,7,1453.98,33.0,7,101,7],["2017-01","PR",1,2,2,104.12,2.0,2,102,2],["2017-01","PR",0,60,46,5880.88,274.0,60,614,60],["2017-01","RJ",1,4,4,1664.86,11.0,4,199,4],["2017-01","RJ",0,87,83,12375.81,342.5,84,1013,87],["2017-01","RN",0,5,5,1268.13,24.0,5,48,5],["2017-01","RO",0,3,3,825.51,9.0,3,85,3],["2017-01","RS",1,1,1,147.99,2.0,1,43,1],["2017-01","RS",0,51,48,12991.95,217.0,50,601,51],["2017-01","SC",1,1,1,78.84,4.0,1,92,1],["2017-01","SC",0,25,25,5476.77,106.0,25,327,25],["2017-01","SE",0,4,4,381.78,19.0,4,51,4],["2017-01","SP",1,8,8,756.45,13.0,7,404,8],["2017-01","SP",0,275,269,44081.69,1164.0,273,2412,275],["2017-01","TO",0,2,2,676.86,9.0,2,25,2],["2017-02","AC",0,3,3,597.4,15.0,3,76,3],["2017-02","AL",1,1,1,984.26,1.0,1,90,1],["2017-02","AL",0,11,11,1983.61,51.0,11,248,11],["2017-02","AM",0,8,5,1122.54,39.0,8,131,8],["2017-02","AP",0,2,2,707.2,9.0,2,33,2],["2017-02","BA",1,5,5,527.9,17.0,5,326,5],["2017-02","BA",0,53,53,7989.57,211.0,53,891,53],["2017-02","CE",1,1,1,68.45,3.0,1,46,1],["2017-02","CE",0,12,12,2415.08,54.0,12,225,12],["2017-02","DF",0,21,21,10366.6,92.0,20,230,21],["2017-02","ES",1,2,2,364.56,1.0,1,268,2],["2017-02","ES",0,29,28,4227.81,115.0,28,355,29],["2017-02","GO",1,1,1,52.68,1.0,1,181,1],["2017-02","GO",0,23,23,2802.86,100.0,23,341,23],["2017-02","MA",0,11,11,1195.23,51.0,11,165,11],["2017-02","MG",1,2,2,214.82,6.0,2,88,2],["2017-02","MG",0,239,233,33703.38,995.0,239,2732,239],["2017-02","MS",1,1,1,83.89,5.0,1,30,1],["2017-02","MS",0,10,10,7843.27,45.0,10,182,10],["2017-02","MT",0,17,17,3583.36,65.0,17,303,17],["2017-02","PA",0,24,24,10604.7,107.0,24,448,24],["2017-02","PB",1,1,1,381.51,0.0,0,35,1],["2017-02","PB",0,10,10,1866.8,44.0,10,185,10],["2017-02","PE",1,1,1,29.84,1.0,1,35,1],["2017-02","PE",0,19,19,3291.42,84.0,19,325,19],["2017-02","PI",0,10,10,3505.07,40.0,10,182,10],["2017-02","PR",1,4,4,771.18,5.0,3,151,4],["2017-02","PR",0,106,104,19847.21,439.0,106,1318,106],["2017-02","RJ",1,9,9,1072.45,20.0,7,422,9],["2017-02","RJ",0,221,220,34206.32,932.0,221,2309,221],["2017-02","RN",0,8,8,648.61,35.0,8,137,8],["2017-02","RO",0,9,9,1837.87,39.0,9,153,9],["2017-02","RR",0,2,2,108.74,8.0,2,17,2],["2017-02","RS",1,3,3,337.69,4.0,3,128,3],["2017-02","RS",0,97,97,17053.76,427.0,97,1283,97],["2017-02","SC",1,3,3,172.33,2.0,1,98,3],["2017-02","SC",0,54,53,6940.15,216.0,54,768,54],["2017-02","SE",0,12,12,2404.98,49.0,12,219,12],["2017-02","SP",1,19,19,2910.53,40.0,19,658,19],["2017-02","SP",0,582,575,81533.47,2507.0,581,4918,582],["2017-02","TO",0,7,7,939.55,30.0,7,108,7],["2017-03","AC",0,2,2,530.18,9.0,2,40,2],["2017-03","AL",1,2,2,168.34,2.0,2,100,2],["2017-03","AL",0,8,8,1253.16,39.0,8,129,8],["2017-03","AM",1,1,1,126.86,5.0,1,39,1],["2017-03","AM",0,4,4,666.53,20.0,4,106,4],["2017-03","AP",1,2,2,355.06,9.0,2,231,2],["2017-03","AP",0,1,1,57.83,5.0,1,5,1],["2017-03","BA",1,9,9,1660.15,27.0,8,447,9],["2017-03","BA",0,78,77,16654.1,300.0,77,1278,78],["2017-03","CE",1,8,8,2433.23,11.0,8,398,8],["2017-03","CE",0,18,18,4725.61,68.0,18,340,18],["2017-03","DF",0,54,51,7957.29,234.5,54,610,54],["2017-03","ES",0,47,46,5934.77,207.0,47,425,47],["2017-03","GO",0,47,47,9699.03,186.0,47,654,47],["2017-03","MA",1,5,5,802.79,13.0,5,209,5],["2017-03","MA",0,17,17,1919.35,65.0,17,311,17],["2017-03","MG",1,11,11,2201.72,23.0,11,521,11],["2017-03","MG",0,332,327,46292.13,1446.0,329,3290,332],["2017-03","MS",0,19,19,6992.9,84.0,19,226,19],["2017-03","MT",1,6,6,1031.29,14.0,6,253,6],["2017-03","MT",0,10,10,1671.26,40.0,10,202,10],["2017-03","PA",1,3,3,474.88,3.0,3,279,3],["2017-03","PA",0,32,32,8597.86,121.0,32,594,32],["2017-03","PB",1,1,1,102.69,5.0,1,43,1],["2017-03","PB",0,15,14,4833.72,65.0,15,229,15],["2017-03","PE",1,1,1,70.33,5.0,1,38,1],["2017-03","PE",0,35,35,6449.05,155.0,35,561,35],["2017-03","PI",1,3,3,901.19,9.0,3,426,3],["2017-03","PI",0,10,10,1735.57,45.0,10,179,10],["2017-03","PR",1,5,5,421.9,22.0,5,144,5],["2017-03","PR",0,116,116,16554.3,500.0,116,1192,116],["2017-03","RJ",1,19,19,2856.27,42.0,19,634,19],["2017-03","RJ",0,351,346,58479.53,1471.0,347,3111,351],["2017-03","RN",1,3,3,419.93,5.0,3,252,3],["2017-03","RN",0,10,10,1684.67,49.0,10,156,10],["2017-03","RO",1,2,2,308.03,6.0,2,79,2],["2017-03","RO",0,14,13,2215.65,55.0,14,256,14],["2017-03","RR",1,1,1,266.85,5.0,1,172,1],["2017-03","RR",0,1,1,63.96,3.0,1,32,1],["2017-03","RS",1,4,4,483.45,13.0,4,257,4],["2017-03","RS",0,140,137,22460.58,595.0,140,1719,140],["2017-03","SC",1,22,22,3246.23,63.0,22,609,22],["2017-03","SC",0,82,82,17019.46,353.0,81,1152,82],["2017-03","SE",1,3,3,580.15,5.0,3,421,3],["2017-03","SE",0,19,18,2541.36,74.0,19,384,19],["2017-03","SP",1,31,31,4141.31,81.0,29,1104,31],["2017-03","SP",0,935,921,143524.68,3994.0,928,7606,935],["2017-03","TO",0,7,6,802.21,30.0,7,116,7],["2017-04","AC",0,5,5,1351.51,16.0,5,127,5],["2017-04","AL",1,10,10,3128.82,27.0,10,395,10],["2017-04","AL",0,11,11,2041.11,40.0,11,244,11],["2017-04","AM",0,13,13,1176.23,59.0,13,263,13],["2017-04","BA",1,15,15,4209.96,46.0,14,999,15],["2017-04","BA",0,69,69,16184.38,285.0,69,1353,69],["2017-04","CE",1,6,6,1494.2,16.0,6,371,6],["2017-04","CE",0,36,36,5430.59,150.0,36,818,36],["2017-04","DF",0,34,34,8550.68,127.0,34,490,34],["2017-04","ES",1,2,2,158.64,3.0,2,64,2],["2017-04","ES",0,43,43,6223.06,174.5,43,517,43],["2017-04","GO",1,3,3,552.49,8.0,3,227,3],["2017-04","GO",0,35,34,5793.98,137.0,35,494,35],["2017-04","MA",1,1,1,71.61,0.0,0,42,1],["2017-04","MA",0,24,24,3692.44,108.0,24,478,24],["2017-04","MG",1,7,7,743.82,19.0,6,190,7],["2017-04","MG",0,259,257,44165.48,1114.0,259,2811,259],["2017-04","MS",1,1,1,45.95,3.0,1,33,1],["2017-04","MS",0,14,14,2162.49,64.0,14,190,14],["2017-04","MT",1,2,2,524.93,6.0,2,75,2],["2017-04","MT",0,23,22,3466.63,95.0,23,451,23],["2017-04","PA",0,36,34,6108.21,151.0,36,622,36],["2017-04","PB",1,3,3,214.2,8.0,3,122,3],["2017-04","PB",0,17,17,3348.48,57.0,16,399,17],["2017-04","PE",1,3,3,287.57,6.0,3,237,3],["2017-04","PE",0,33,33,4332.67,151.0,33,563,33],["2017-04","PI",0,11,11,2463.67,47.0,10,139,11],["2017-04","PR",1,4,4,533.64,17.0,4,108,4],["2017-04","PR",0,108,108,17453.3,456.0,108,1345,108],["2017-04","RJ",1,26,26,7579.05,65.0,26,791,26],["2017-04","RJ",0,299,293,56338.02,1277.0,296,3658,299],["2017-04","RN",1,1,1,61.74,4.0,1,35,1],["2017-04","RN",0,9,9,1503.51,43.0,9,150,9],["2017-04","RO",1,1,1,382.88,3.0,1,39,1],["2017-04","RO",0,6,6,659.58,27.0,6,99,6],["2017-04","RR",0,2,2,106.89,7.0,2,44,2],["2017-04","RS",1,4,4,322.3,8.0,4,149,4],["2017-04","RS",0,128,124,19149.06,541.0,128,1679,128],["2017-04","SC",1,13,13,1679.1,35.0,13,406,13],["2017-04","SC",0,87,87,11657.31,379.0,87,1176,87],["2017-04","SE",1,4,4,2218.1,10.0,3,205,4],["2017-04","SE",0,9,9,1121.97,36.0,9,170,9],["2017-04","SP",1,73,72,12661.85,192.5,73,1985,73],["2017-04","SP",0,800,789,126160.19,3399.0,796,8017,800],["2017-04","TO",1,2,2,863.32,6.0,2,72,2],["2017-04","TO",0,11,11,2576.57,52.0,11,212,11],["2017-05","AC",0,8,8,2382.64,33.0,8,156,8],["2017-05","AL",1,2,2,1368.94,1.0,1,81,2],["2017-05","AL",0,24,22,4265.48,98.0,24,484,24],["2017-05","AM",1,1,1,187.91,1.0,1,138,1],["2017-05","AM",0,7,7,1056.58,30.0,7,120,7],["2017-05","AP",1,1,1,425.24,5.0,1,30,1],["2017-05","AP",0,3,3,962.61,13.0,3,42,3],["2017-05","BA",1,6,6,528.48,17.0,6,214,6],["2017-05","BA",0,113,110,19007.63,453.0,113,1724,113],["2017-05","CE",1,1,1,138.06,1.0,1,27,1],["2017-05","CE",0,61,61,12517.42,273.0,61,967,61],["2017-05","DF",1,1,1,127.92,2.0,1,39,1],["2017-05","DF",0,59,56,8559.33,262.0,59,629,59],["2017-05","ES",1,3,3,213.89,8.0,3,122,3],["2017-05","ES",0,87,86,14444.79,374.0,84,978,87],["2017-05","GO",1,3,3,848.5,3.0,3,189,3],["2017-05","GO",0,80,78,17997.05,345.0,80,1087,80],["2017-05","MA",0,31,31,4274.65,134.0,31,493,31],["2017-05","MG",1,7,7,1086.27,15.0,7,294,7],["2017-05","MG",0,405,399,56308.19,1690.0,404,3866,405],["2017-05","MS",0,26,23,3722.32,121.0,26,313,26],["2017-05","MT",1,1,1,150.05,5.0,1,50,1],["2017-05","MT",0,36,35,7530.88,156.5,36,486,36],["2017-05","PA",1,1,1,61.79,1.0,1,41,1],["2017-05","PA",0,34,34,6508.91,150.0,34,610,34],["2017-05","PB",1,1,1,398.33,1.0,1,47,1],["2017-05","PB",0,16,16,2974.16,68.0,16,230,16],["2017-05","PE",1,1,1,84.45,1.0,1,52,1],["2017-05","PE",0,62,59,12346.28,268.0,62,864,62],["2017-05","PI",0,23,23,6689.62,101.0,23,316,23],["2017-05","PR",1,3,3,273.29,15.0,3,70,3],["2017-05","PR",0,203,200,35285.72,887.0,202,1932,203],["2017-05","RJ",1,16,16,1895.63,40.0,14,507,16],["2017-05","RJ",0,450,443,79434.3,1901.0,448,4414,450],["2017-05","RN",0,17,17,5582.87,71.0,17,256,17],["2017-05","RO",0,8,8,828.88,29.0,7,132,8],["2017-05","RR",0,2,2,317.97,8.0,2,55,2],["2017-05","RS",1,2,2,511.31,10.0,2,200,2],["2017-05","RS",0,204,200,32539.96,879.0,204,2044,203],["2017-05","SC",1,8,8,1116.4,19.0,6,294,8],["2017-05","SC",0,138,138,23385.11,564.0,136,1716,138],["2017-05","SE",0,11,11,1059.53,51.0,11,211,11],["2017-05","SP",1,70,69,10193.27,208.0,68,1540,70],["2017-05","SP",0,1293,1270,184872.21,5532.5,1283,9876,1293],["2017-05","TO",0,17,17,2601.91,66.0,16,210,17],["2017-06","AC",0,4,4,510.27,19.0,4,73,4],["2017-06","AL",1,4,4,392.9,9.0,4,142,4],["2017-06","AL",0,6,6,883.12,25.0,6,115,6],["2017-06","AM",0,1,1,204.84,2.0,1,5,1],["2017-06","AP",0,2,2,369.74,9.0,2,50,2],["2017-06","BA",1,9,9,5353.52,22.0,8,377,9],["2017-06","BA",0,94,91,17519.4,358.0,94,1468,94],["2017-06","CE",0,44,43,10884.08,180.0,43,710,44],["2017-06","DF",1,2,2,200.87,7.0,2,72,2],["2017-06","DF",0,67,66,9499.48,267.0,67,849,67],["2017-06","ES",1,5,5,670.21,16.0,5,231,5],["2017-06","ES",0,74,74,11673.08,319.0,73,1003,74],["2017-06","GO",1,3,3,774.12,11.0,3,102,3],["2017-06","GO",0,70,69,9811.1,285.0,70,1004,70],["2017-06","MA",0,15,15,2224.06,60.0,15,238,15],["2017-06","MG",1,6,6,578.9,14.0,6,153,6],["2017-06","MG",0,350,342,53773.87,1503.0,349,3973,350],["2017-06","MS",0,27,26,4442.66,114.0,27,380,27],["2017-06","MT",1,1,1,76.14,4.0,1,43,1],["2017-06","MT",0,23,23,4767.81,96.0,23,346,23],["2017-06","PA",1,3,3,1643.92,11.0,3,118,3],["2017-06","PA",0,33,31,4966.43,146.0,33,570,33],["2017-06","PB",1,2,2,762.78,5.0,2,75,2],["2017-06","PB",0,20,20,6150.21,83.0,20,358,20],["2017-06","PE",1,3,3,304.5,6.0,3,138,3],["2017-06","PE",0,38,37,6803.52,164.0,38,630,38],["2017-06","PI",0,14,14,2626.96,63.0,14,182,14],["2017-06","PR",1,2,2,95.98,8.0,2,52,2],["2017-06","PR",0,165,162,25429.04,717.0,165,1747,165],["2017-06","RJ",1,15,15,3387.06,43.0,14,495,15],["2017-06","RJ",0,384,379,58502.09,1601.5,378,4313,384],["2017-06","RN",1,1,1,270.54,1.0,1,70,1],["2017-06","RN",0,11,11,1322.52,46.0,11,167,11],["2017-06","RO",0,10,10,2311.06,48.0,10,177,10],["2017-06","RR",0,3,3,175.18,14.0,3,58,3],["2017-06","RS",1,5,5,446.51,19.0,5,136,5],["2017-06","RS",0,210,205,27825.63,958.0,210,2420,210],["2017-06","SC",1,5,5,648.12,13.0,5,232,5],["2017-06","SC",0,104,102,14874.43,439.0,103,1285,104],["2017-06","SE",0,8,8,1619.23,29.0,8,159,8],["2017-06","SP",1,55,55,21016.68,129.5,54,1702,55],["2017-06","SP",0,1229,1207,169991.92,5235.5,1218,9538,1229],["2017-06","TO",0,8,8,4441.12,38.0,8,116,8],["2017-07","AC",0,5,5,794.4,22.0,5,90,5],["2017-07","AL",1,7,6,1147.94,10.0,6,297,7],["2017-07","AL",0,8,8,1707.87,38.0,8,163,8],["2017-07","AM",0,5,5,951.4,19.0,5,92,5],["2017-07","AP",0,1,1,292.39,4.0,1,16,1],["2017-07","BA",1,8,8,1130.61,23.0,8,312,8],["2017-07","BA",0,136,136,20989.26,566.0,135,2226,136],["2017-07","CE",0,53,52,9833.21,229.0,53,868,53],["2017-07","DF",0,75,75,12837.69,330.0,75,916,75],["2017-07","ES",1,5,5,466.38,5.0,3,211,5],["2017-07","ES",0,76,76,8412.79,312.0,76,949,76],["2017-07","GO",1,4,4,539.47,14.0,4,174,4],["2017-07","GO",0,73,73,10037.5,328.0,73,906,73],["2017-07","MA",1,1,1,254.75,3.0,1,34,1],["2017-07","MA",0,36,36,7345.15,146.0,36,714,36],["2017-07","MG",1,6,6,1343.95,14.0,6,220,6],["2017-07","MG",0,429,423,62141.61,1792.5,423,4470,429],["2017-07","MS",0,24,22,4120.79,104.5,24,323,24],["2017-07","MT",0,37,37,11302.11,161.0,36,563,37],["2017-07","PA",1,3,3,400.93,10.0,3,117,3],["2017-07","PA",0,33,32,5300.05,134.0,33,551,33],["2017-07","PB",1,7,7,2147.9,23.0,7,318,7],["2017-07","PB",0,19,19,3379.13,83.0,19,367,19],["2017-07","PE",1,13,13,1984.04,18.0,13,588,13],["2017-07","PE",0,57,56,9539.35,241.0,57,1037,57],["2017-07","PI",1,1,1,165.51,1.0,1,44,1],["2017-07","PI",0,19,19,2773.26,76.0,18,245,19],["2017-07","PR",1,2,2,143.93,4.5,2,37,2],["2017-07","PR",0,193,190,28716.78,869.0,192,1977,193],["2017-07","RJ",1,20,20,5343.67,47.0,19,706,20],["2017-07","RJ",0,527,516,82240.5,2221.5,519,5822,527],["2017-07","RN",1,4,4,1055.58,6.0,4,179,4],["2017-07","RN",0,23,23,3122.67,101.0,23,456,23],["2017-07","RO",0,10,10,1428.64,44.0,10,181,10],["2017-07","RR",0,1,1,225.01,5.0,1,8,1],["2017-07","RS",1,6,5,995.19,15.0,6,257,6],["2017-07","RS",0,236,233,33595.7,1020.0,235,2874,236],["2017-07","SC",1,8,8,1602.74,26.0,8,210,8],["2017-07","SC",0,144,139,20207.79,637.0,144,1707,144],["2017-07","SE",0,13,13,1773.19,51.0,13,244,13],["2017-07","SP",1,38,38,6676.41,99.0,38,786,38],["2017-07","SP",0,1505,1471,197810.11,6503.8,1498,10827,1505],["2017-07","TO",0,1,1,126.58,4.0,1,18,1],["2017-08","AC",0,4,4,765.83,15.0,4,71,4],["2017-08","AL",1,4,4,1163.22,8.0,4,148,4],["2017-08","AL",0,13,13,8395.1,59.0,13,269,13],["2017-08","AM",0,5,5,1483.41,23.0,5,117,5],["2017-08","AP",0,3,3,384.78,13.0,3,66,3],["2017-08","BA",1,5,5,982.73,14.0,5,190,5],["2017-08","BA",0,147,143,28375.68,617.0,145,2078,147],["2017-08","CE",1,2,2,437.39,9.0,2,49,2],["2017-08","CE",0,71,70,12520.28,320.0,71,1096,71],["2017-08","DF",1,1,1,32.5,1.0,1,29,1],["2017-08","DF",0,82,81,11364.43,357.0,82,918,82],["2017-08","ES",1,4,4,538.3,11.0,4,108,4],["2017-08","ES",0,90,88,14810.28,381.0,90,1126,90],["2017-08","GO",1,2,2,552.14,8.0,2,83,2],["2017-08","GO",0,87,83,15058.8,357.0,86,1074,87],["2017-08","MA",1,2,2,137.39,2.0,2,78,2],["2017-08","MA",0,36,35,7488.55,142.5,36,631,36],["2017-08","MG",1,11,11,1994.52,25.0,10,318,11],["2017-08","MG",0,448,443,67014.33,1940.5,445,4528,448],["2017-08","MS",0,24,23,4468.64,95.0,23,311,24],["2017-08","MT",0,38,37,7831.89,144.0,36,577,38],["2017-08","PA",0,57,57,17119.1,232.0,57,966,57],["2017-08","PB",1,1,1,152.4,2.0,1,48,1],["2017-08","PB",0,15,14,2900.71,70.0,15,247,15],["2017-08","PE",1,14,14,3490.42,29.0,14,542,14],["2017-08","PE",0,69,68,11959.48,294.0,69,1221,69],["2017-08","PI",1,1,1,97.83,5.0,1,21,1],["2017-08","PI",0,19,19,5192.88,76.0,19,311,19],["2017-08","PR",0,220,216,33311.7,972.0,219,2063,220],["2017-08","RJ",1,18,18,3533.54,58.0,18,670,18],["2017-08","RJ",0,519,511,84745.73,2220.5,514,5785,519],["2017-08","RN",1,2,2,414.23,9.0,2,68,2],["2017-08","RN",0,18,18,2859.12,82.0,18,317,18],["2017-08","RO",0,14,14,2815.97,61.0,14,241,14],["2017-08","RS",1,24,23,2330.07,75.0,24,791,24],["2017-08","RS",0,272,270,37704.76,1178.0,271,3573,272],["2017-08","SC",1,6,6,680.46,17.0,6,158,6],["2017-08","SC",0,146,142,24825.21,629.5,146,1778,146],["2017-08","SE",1,2,2,220.1,5.0,2,69,2],["2017-08","SE",0,17,17,4108.94,76.0,17,254,17],["2017-08","SP",1,40,40,4877.85,117.0,40,923,40],["2017-08","SP",0,1625,1593,214341.4,7134.5,1614,10750,1625],["2017-08","TO",0,15,15,2518.52,73.0,15,207,15],["2017-09","AC",1,1,1,1251.7,1.0,1,66,1],["2017-09","AC",0,4,4,777.53,19.0,4,65,4],["2017-09","AL",1,8,8,1161.7,19.0,8,341,8],["2017-09","AL",0,11,11,3932.08,49.0,11,245,11],["2017-09","AM",0,9,9,1518.44,33.0,8,214,9],["2017-09","AP",0,2,2,499.22,10.0,2,38,2],["2017-09","BA",1,32,31,5013.65,89.0,32,1030,32],["2017-09","BA",0,135,133,22968.26,578.0,133,2082,135],["2017-09","CE",1,2,2,411.59,5.0,2,93,2],["2017-09","CE",0,72,71,18875.41,305.0,72,1014,72],["2017-09","DF",1,10,10,1117.01,30.0,10,219,10],["2017-09","DF",0,84,83,14245.92,358.5,84,950,84],["2017-09","ES",1,4,4,282.53,9.0,3,99,4],["2017-09","ES",0,89,84,13031.65,377.0,89,1050,89],["2017-09","GO",1,4,4,540.15,12.0,4,113,4],["2017-09","GO",0,80,78,14948.16,339.5,80,1009,80],["2017-09","MA",1,4,4,744.04,13.0,4,115,4],["2017-09","MA",0,37,35,10479.65,162.0,37,593,37],["2017-09","MG",1,5,5,677.36,14.0,5,154,5],["2017-09","MG",0,488,480,82166.12,2136.0,486,4653,488],["2017-09","MS",0,32,31,5569.48,129.0,32,366,32],["2017-09","MT",1,2,2,317.07,9.0,2,58,2],["2017-09","MT",0,32,31,7850.15,127.0,32,473,32],["2017-09","PA",1,6,6,1654.06,15.0,6,285,6],["2017-09","PA",0,35,35,6077.68,156.0,35,689,35],["2017-09","PB",1,7,7,1414.53,23.0,6,292,7],["2017-09","PB",0,18,18,4869.74,81.0,18,358,18],["2017-09","PE",1,6,6,587.19,12.0,6,189,6],["2017-09","PE",0,68,66,14942.41,284.0,67,996,68],["2017-09","PI",1,1,1,446.66,5.0,1,27,1],["2017-09","PI",0,21,21,3127.51,80.0,20,330,21],["2017-09","PR",1,1,1,73.13,4.0,1,25,1],["2017-09","PR",0,175,171,24728.9,733.0,173,1938,175],["2017-09","RJ",1,35,35,6558.94,95.0,33,1070,35],["2017-09","RJ",0,556,547,100143.66,2396.5,551,6311,556],["2017-09","RN",1,3,3,298.36,5.0,3,122,3],["2017-09","RN",0,20,19,3721.5,81.0,20,364,20],["2017-09","RO",0,16,15,4938.28,67.0,16,272,16],["2017-09","RR",0,1,1,65.37,4.0,1,17,1],["2017-09","RS",1,8,8,1284.0,19.0,8,242,8],["2017-09","RS",0,265,262,41966.48,1167.0,265,3428,265],["2017-09","SC",1,13,13,2195.57,43.0,13,346,13],["2017-09","SC",0,140,138,26970.89,603.0,140,1778,140],["2017-09","SE",1,2,2,441.75,7.0,2,85,2],["2017-09","SE",0,14,14,3099.74,56.0,14,237,14],["2017-09","SP",1,61,61,8832.67,160.0,60,1499,61],["2017-09","SP",0,1515,1496,229952.38,6584.0,1502,11069,1515],["2017-09","TO",1,1,1,110.62,4.0,1,22,1],["2017-09","TO",0,15,14,4289.1,65.0,15,282,15],["2017-10","AC",0,5,5,863.8,19.0,5,64,5],["2017-10","AL",1,3,3,883.9,8.0,3,98,3],["2017-10","AL",0,25,25,5457.69,108.0,25,457,25],["2017-10","AM",0,3,3,164.56,15.0,3,57,3],["2017-10","AP",0,3,3,1696.74,13.0,3,55,3],["2017-10","BA",1,17,17,2753.42,28.0,16,582,17],["2017-10","BA",0,141,139,24860.78,585.0,141,2233,141],["2017-10","CE",1,3,3,416.77,7.0,3,121,3],["2017-10","CE",0,60,60,13921.83,237.0,59,1087,60],["2017-10","DF",1,5,5,1225.7,9.0,5,157,5],["2017-10","DF",0,87,87,13505.8,361.5,87,954,87],["2017-10","ES",1,6,6,1391.34,24.0,6,160,6],["2017-10","ES",0,94,92,11276.21,403.0,94,1261,94],["2017-10","GO",1,6,6,733.06,21.0,6,149,6],["2017-10","GO",0,100,100,18544.62,439.0,99,1314,100],["2017-10","MA",1,13,13,3162.62,30.0,13,458,13],["2017-10","MA",0,35,35,9364.36,148.0,35,538,35],["2017-10","MG",1,7,7,1734.36,15.0,6,211,7],["2017-10","MG",0,535,526,91314.81,2302.5,533,5220,535],["2017-10","MS",1,3,3,303.04,15.0,3,72,3],["2017-10","MS",0,30,29,6998.73,134.0,30,366,30],["2017-10","MT",1,1,1,328.51,5.0,1,31,1],["2017-10","MT",0,49,49,12564.37,212.0,49,756,49],["2017-10","PA",1,5,5,643.07,19.0,5,199,5],["2017-10","PA",0,47,47,8078.74,195.0,47,1071,47],["2017-10","PB",0,28,27,11515.49,117.0,27,529,28],["2017-10","PE",1,6,6,2284.88,17.0,5,229,6],["2017-10","PE",0,71,70,17812.37,314.0,71,1100,71],["2017-10","PI",1,1,1,53.15,4.0,1,27,1],["2017-10","PI",0,22,21,4901.89,96.0,22,332,22],["2017-10","PR",1,9,9,1324.08,26.0,9,236,9],["2017-10","PR",0,189,187,36080.52,789.0,188,2213,189],["2017-10","RJ",1,54,54,7114.87,136.0,49,1707,54],["2017-10","RJ",0,600,584,103463.05,2566.5,596,6584,600],["2017-10","RN",1,1,1,116.47,3.0,1,33,1],["2017-10","RN",0,22,22,5235.55,92.0,22,380,22],["2017-10","RO",0,13,13,2291.69,58.0,13,212,13],["2017-10","RR",1,1,1,227.24,1.0,1,71,1],["2017-10","RR",0,2,2,297.91,10.0,2,28,2],["2017-10","RS",1,10,10,2503.88,29.0,10,349,10],["2017-10","RS",0,234,232,40669.18,988.5,232,3058,234],["2017-10","SC",1,9,9,2235.72,24.0,9,263,9],["2017-10","SC",0,165,165,22538.05,707.0,164,1899,165],["2017-10","SE",1,6,6,544.37,8.0,6,222,6],["2017-10","SE",0,16,15,4578.92,65.0,16,286,16],["2017-10","SP",1,71,71,10133.03,226.0,71,1490,71],["2017-10","SP",0,1652,1632,239791.06,7015.5,1641,12030,1652],["2017-10","TO",0,13,13,3238.07,51.0,13,176,13],["2017-11","AC",1,1,1,343.08,3.0,1,41,1],["2017-11","AC",0,4,4,602.08,15.0,4,77,4],["2017-11","AL",1,6,6,3022.03,17.0,6,232,6],["2017-11","AL",0,20,20,4419.44,88.0,20,359,20],["2017-11","AM",0,10,10,3001.01,47.0,10,338,10],["2017-11","AP",0,4,4,689.17,18.0,4,111,4],["2017-11","BA",1,41,41,4979.55,98.5,41,1524,41],["2017-11","BA",0,202,196,30470.0,845.0,201,3308,202],["2017-11","CE",1,31,31,4914.54,65.0,31,1187,31],["2017-11","CE",0,72,72,17213.83,294.0,72,1343,72],["2017-11","DF",1,20,20,2940.89,38.0,20,603,20],["2017-11","DF",0,137,135,27255.13,580.0,137,1699,137],["2017-11","ES",1,38,38,5071.8,99.0,38,1123,38],["2017-11","ES",0,130,130,23331.03,527.0,127,1720,130],["2017-11","GO",1,27,27,4032.6,61.0,25,911,27],["2017-11","GO",0,126,124,20630.94,543.0,124,1854,126],["2017-11","MA",1,29,29,6605.92,68.0,28,1107,29],["2017-11","MA",0,24,23,5628.48,95.0,24,482,24],["2017-11","MG",1,90,90,12284.33,258.0,87,2613,90],["2017-11","MG",0,832,825,141847.65,3546.0,828,10197,832],["2017-11","MS",1,5,5,514.81,7.0,5,149,5],["2017-11","MS",0,39,39,6502.48,176.0,39,544,39],["2017-11","MT",1,10,10,1079.85,30.0,10,380,10],["2017-11","MT",0,63,63,12283.7,262.0,63,1055,63],["2017-11","PA",1,10,10,2228.83,10.0,9,455,10],["2017-11","PA",0,59,59,12143.7,230.0,59,1344,59],["2017-11","PB",1,5,5,725.6,12.0,5,229,5],["2017-11","PB",0,22,22,4990.62,84.0,22,405,22],["2017-11","PE",1,17,17,5821.78,44.0,17,660,17],["2017-11","PE",0,108,106,18473.93,426.0,107,1706,108],["2017-11","PI",1,18,18,2462.37,46.0,18,576,18],["2017-11","PI",0,13,13,1343.02,56.0,13,240,13],["2017-11","PR",1,37,37,3775.23,92.0,36,1161,37],["2017-11","PR",0,328,323,50462.73,1400.5,327,4035,328],["2017-11","RJ",1,284,281,50633.35,607.5,281,9746,284],["2017-11","RJ",0,728,721,121601.22,3076.5,723,9265,728],["2017-11","RN",1,8,8,1845.49,9.0,8,324,8],["2017-11","RN",0,33,33,7894.55,136.0,33,510,33],["2017-11","RO",0,17,17,7057.47,67.0,17,283,17],["2017-11","RR",1,1,1,112.43,1.0,1,53,1],["2017-11","RR",0,1,1,39.03,5.0,1,14,1],["2017-11","RS",1,64,64,11185.99,154.0,63,2429,64],["2017-11","RS",0,345,341,56076.75,1418.5,344,5153,345],["2017-11","SC",1,46,46,7648.12,92.0,46,1576,46],["2017-11","SC",0,242,241,36621.47,1032.0,240,3368,242],["2017-11","SE",1,7,7,2189.57,14.0,7,294,7],["2017-11","SE",0,19,19,4423.82,72.0,19,383,19],["2017-11","SP",1,245,245,38506.91,645.0,238,6769,245],["2017-11","SP",0,2654,2604,362520.81,11292.0,2642,22863,2653],["2017-11","TO",1,3,3,514.68,6.0,3,101,3],["2017-11","TO",0,14,14,2564.24,63.0,14,231,14],["2017-12","AC",0,5,5,1409.58,24.0,5,108,5],["2017-12","AL",0,12,12,2680.76,53.0,12,257,12],["2017-12","AM",0,6,6,1173.62,28.0,6,219,6],["2017-12","AP",0,4,4,770.56,16.0,4,121,4],["2017-12","BA",1,27,27,4562.88,71.0,26,1168,27],["2017-12","BA",0,161,160,28377.55,666.0,159,2956,161],["2017-12","CE",1,8,8,1417.75,21.0,8,388,8],["2017-12","CE",0,71,69,11222.45,301.0,71,1399,71],["2017-12","DF",1,7,7,1408.2,19.0,7,211,7],["2017-12","DF",0,122,122,18358.45,510.0,120,1711,122],["2017-12","ES",1,7,7,814.0,17.0,6,238,7],["2017-12","ES",0,101,98,13436.56,429.0,100,1846,101],["2017-12","GO",1,10,10,1701.26,24.0,10,346,10],["2017-12","GO",0,115,113,16685.22,474.0,114,1911,115],["2017-12","MA",1,5,5,1143.59,8.0,5,211,5],["2017-12","MA",0,35,34,6138.35,125.0,35,748,35],["2017-12","MG",1,27,27,8924.84,75.0,27,1046,27],["2017-12","MG",0,642,634,96543.2,2680.0,640,8427,642],["2017-12","MS",1,3,3,900.89,7.0,3,119,3],["2017-12","MS",0,31,30,5105.06,138.5,31,542,31],["2017-12","MT",1,5,5,1054.43,5.0,4,248,5],["2017-12","MT",0,44,44,9506.11,184.0,44,872,44],["2017-12","PA",1,6,6,1396.36,18.0,6,244,6],["2017-12","PA",0,52,51,10986.04,203.0,51,1267,52],["2017-12","PB",1,4,4,619.63,4.0,4,163,4],["2017-12","PB",0,33,33,6396.62,130.0,32,618,33],["2017-12","PE",1,9,9,1288.66,18.0,9,459,9],["2017-12","PE",0,92,90,17881.97,380.0,90,1681,92],["2017-12","PI",1,3,3,528.0,12.0,3,109,3],["2017-12","PI",0,20,20,2980.48,90.0,20,362,20],["2017-12","PR",1,14,14,3532.98,33.0,13,541,14],["2017-12","PR",0,246,245,31564.73,1027.0,246,3213,246],["2017-12","RJ",1,195,194,38379.34,377.0,191,7471,195],["2017-12","RJ",0,551,547,91637.86,2206.0,541,8488,551],["2017-12","RN",1,2,2,172.16,4.0,2,86,2],["2017-12","RN",0,28,27,3926.34,131.0,28,412,28],["2017-12","RO",0,11,10,2420.06,41.0,11,230,11],["2017-12","RS",1,32,32,8325.43,63.0,30,1344,32],["2017-12","RS",0,246,245,40383.86,1034.0,245,4111,246],["2017-12","SC",1,12,12,2060.42,39.0,12,415,12],["2017-12","SC",0,180,178,26309.64,752.0,179,2915,180],["2017-12","SE",1,3,3,652.6,9.0,3,117,3],["2017-12","SE",0,17,17,3399.32,77.0,17,363,17],["2017-12","SP",1,82,82,17808.63,213.0,81,2422,82],["2017-12","SP",0,2213,2187,295320.57,9536.5,2196,19963,2213],["2017-12","TO",1,1,1,70.15,5.0,1,30,1],["2017-12","TO",0,13,13,1822.01,55.0,13,230,13],["2018-01","AC",0,6,6,1157.89,25.0,6,111,6],["2018-01","AL",1,13,12,2482.71,31.0,13,495,13],["2018-01","AL",0,23,23,3735.71,93.0,23,493,23],["2018-01","AM",0,12,12,3433.46,42.0,12,371,12],["2018-01","AP",0,11,11,2788.74,42.0,11,269,11],["2018-01","BA",1,17,17,4195.2,30.0,14,711,17],["2018-01","BA",0,211,211,39334.8,829.0,210,3505,211],["2018-01","CE",1,10,10,1640.01,19.0,9,644,10],["2018-01","CE",0,67,67,13117.25,271.0,65,1232,67],["2018-01","DF",1,6,6,617.82,16.0,6,197,6],["2018-01","DF",0,129,128,19764.12,531.0,128,1482,129],["2018-01","ES",1,16,15,3924.19,51.0,16,525,16],["2018-01","ES",0,129,128,19604.03,564.0,128,1814,129],["2018-01","GO",1,7,7,913.09,15.0,7,261,7],["2018-01","GO",0,137,136,19051.86,564.0,136,1999,137],["2018-01","MA",1,4,4,1139.56,7.0,4,133,4],["2018-01","MA",0,51,51,9951.08,215.0,50,928,51],["2018-01","MG",1,32,32,4029.37,85.0,32,1065,32],["2018-01","MG",0,814,802,128663.77,3444.5,811,9346,814],["2018-01","MS",1,4,4,1051.27,13.0,4,118,4],["2018-01","MS",0,66,64,10978.61,289.0,66,929,66],["2018-01","MT",1,3,3,983.41,7.0,3,119,3],["2018-01","MT",0,80,77,11965.67,329.0,79,1445,80],["2018-01","PA",1,6,6,1866.77,11.0,6,325,6],["2018-01","PA",0,63,63,14871.03,245.0,62,1427,63],["2018-01","PB",1,4,4,1816.46,12.0,4,149,4],["2018-01","PB",0,27,27,6206.06,125.0,27,528,27],["2018-01","PE",1,9,9,1561.23,15.0,9,399,9],["2018-01","PE",0,93,93,15636.93,399.0,92,1518,93],["2018-01","PI",1,6,6,2311.03,7.0,6,250,6],["2018-01","PI",0,41,40,6287.03,182.0,41,642,41],["2018-01","PR",1,11,11,2444.27,27.0,11,368,11],["2018-01","PR",0,360,355,49295.26,1520.0,357,4577,360],["2018-01","RJ",1,125,125,23144.81,237.0,123,5082,125],["2018-01","RJ",0,725,714,114255.04,3003.5,717,10143,725],["2018-01","RN",1,1,1,94.94,1.0,1,31,1],["2018-01","RN",0,41,40,6738.61,187.0,41,598,41],["2018-01","RO",1,1,1,75.08,1.0,1,45,1],["2018-01","RO",0,19,19,3015.02,81.0,19,444,19],["2018-01","RR",0,1,1,162.79,3.0,1,25,1],["2018-01","RS",1,34,34,4989.5,91.0,34,1236,34],["2018-01","RS",0,333,329,49832.87,1400.0,332,5561,333],["2018-01","SC",1,36,36,5202.11,84.0,36,1327,36],["2018-01","SC",0,275,271,39309.76,1129.5,269,4519,275],["2018-01","SE",1,1,1,249.67,1.0,1,41,1],["2018-01","SE",0,18,18,3439.6,82.0,18,322,18],["2018-01","SP",1,118,118,22956.69,262.0,115,3682,118],["2018-01","SP",0,2857,2817,395539.39,12129.0,2841,24681,2857],["2018-01","TO",0,16,16,2781.29,67.0,16,290,16],["2018-02","AC",0,3,3,299.22,14.0,3,69,3],["2018-02","AL",1,10,10,2785.36,15.0,9,386,10],["2018-02","AL",0,17,17,2895.49,69.0,17,339,17],["2018-02","AM",1,1,1,92.98,1.0,1,46,1],["2018-02","AM",0,7,7,2393.62,25.0,7,216,7],["2018-02","AP",0,2,2,1086.31,8.0,2,43,2],["2018-02","BA",1,45,43,6246.85,114.0,45,1658,45],["2018-02","BA",0,163,160,31358.79,645.5,163,3091,163],["2018-02","CE",1,36,36,6063.45,65.0,36,1523,36],["2018-02","CE",0,48,47,6605.62,183.0,48,1014,48],["2018-02","DF",1,25,24,3824.86,54.0,25,772,25],["2018-02","DF",0,145,140,20825.53,599.5,145,2363,145],["2018-02","ES",1,24,24,3872.36,62.0,24,939,24],["2018-02","ES",0,125,123,16460.17,523.0,123,1889,125],["2018-02","GO",1,32,31,5416.17,69.5,30,975,32],["2018-02","GO",0,114,113,15874.32,479.0,114,1897,114],["2018-02","MA",1,20,20,5823.32,43.0,20,914,20],["2018-02","MA",0,35,33,6640.37,140.0,35,674,35],["2018-02","MG",1,83,81,13703.51,210.0,82,2672,83],["2018-02","MG",0,707,695,110535.34,2946.0,701,9443,707],["2018-02","MS",1,16,16,2923.83,39.0,16,566,16],["2018-02","MS",0,48,48,7205.28,205.0,48,764,48],["2018-02","MT",1,9,9,1016.92,17.0,9,347,9],["2018-02","MT",0,58,57,8830.36,251.0,58,1112,58],["2018-02","PA",1,9,9,2124.93,19.0,8,456,9],["2018-02","PA",0,48,45,8822.25,196.0,48,1206,48],["2018-02","PB",1,3,3,355.42,9.0,3,105,3],["2018-02","PB",0,32,32,5987.5,126.0,32,555,32],["2018-02","PE",1,16,16,2546.62,48.0,15,613,16],["2018-02","PE",0,105,104,17590.14,428.0,102,1851,105],["2018-02","PI",1,8,8,887.74,19.0,8,257,8],["2018-02","PI",0,24,24,4816.65,95.0,24,458,24],["2018-02","PR",1,33,32,6964.2,91.0,33,1114,33],["2018-02","PR",0,302,297,44652.55,1272.0,300,3679,302],["2018-02","RJ",1,316,311,49534.26,557.5,312,12597,316],["2018-02","RJ",0,563,557,81114.27,2311.8,557,7961,563],["2018-02","RN",1,2,2,451.89,2.0,2,92,2],["2018-02","RN",0,21,20,3692.64,99.0,21,378,21],["2018-02","RO",0,13,13,2109.97,58.0,13,272,13],["2018-02","RR",1,1,1,116.92,1.0,1,73,1],["2018-02","RR",0,2,2,118.71,8.0,2,68,2],["2018-02","RS",1,53,53,6787.04,126.0,53,1952,53],["2018-02","RS",0,310,296,47890.42,1309.5,308,5599,310],["2018-02","SC",1,66,64,9851.64,138.0,64,2291,66],["2018-02","SC",0,188,188,27858.69,776.0,188,3122,188],["2018-02","SE",1,2,2,625.27,5.0,2,78,2],["2018-02","SE",0,13,13,4477.83,61.0,13,189,13],["2018-02","SP",1,227,227,33283.99,492.5,225,6512,227],["2018-02","SP",0,2405,2348,317710.84,10167.5,2392,22480,2405],["2018-02","TO",1,11,11,1832.39,32.0,11,385,11],["2018-02","TO",0,9,8,1526.08,33.0,9,159,9],["2018-03","AC",0,2,2,164.67,6.0,2,70,2],["2018-03","AL",1,11,11,2015.28,31.0,11,384,11],["2018-03","AL",0,16,16,5450.03,69.0,16,260,16],["2018-03","AM",1,2,2,672.02,6.0,2,104,2],["2018-03","AM",0,6,6,762.15,29.0,6,204,6],["2018-03","AP",0,5,5,704.54,18.0,5,158,5],["2018-03","BA",1,83,83,16832.93,183.0,82,2802,83],["2018-03","BA",0,152,151,26381.93,622.0,152,2576,152],["2018-03","CE",1,50,50,12111.91,103.0,49,1896,50],["2018-03","CE",0,43,43,10089.29,179.0,43,829,43],["2018-03","DF",1,30,29,3232.84,74.0,30,830,30],["2018-03","DF",0,117,114,21172.68,477.0,115,1499,117],["2018-03","ES",1,59,59,10204.28,115.5,57,1817,59],["2018-03","ES",0,74,74,10157.02,314.0,73,1020,74],["2018-03","GO",1,28,28,2813.42,69.0,28,838,28],["2018-03","GO",0,113,113,19409.85,467.0,113,1757,113],["2018-03","MA",1,27,27,6361.36,63.0,26,873,27],["2018-03","MA",0,22,22,4098.07,94.0,22,401,22],["2018-03","MG",1,199,198,34318.38,448.0,192,5579,199],["2018-03","MG",0,657,646,101895.41,2684.0,655,8405,657],["2018-03","MS",1,23,23,3316.84,48.0,23,735,23],["2018-03","MS",0,34,34,5272.05,139.0,34,491,34],["2018-03","MT",1,14,14,3008.03,33.0,13,516,14],["2018-03","MT",0,38,38,6973.35,156.0,38,661,38],["2018-03","PA",1,35,35,6697.9,57.0,34,1697,35],["2018-03","PA",0,32,32,8089.21,110.0,31,812,32],["2018-03","PB",1,5,5,626.03,9.0,5,195,5],["2018-03","PB",0,34,34,7441.2,150.0,34,670,34],["2018-03","PE",1,25,25,5490.44,55.0,24,947,25],["2018-03","PE",0,82,82,21319.74,353.0,82,1309,82],["2018-03","PI",1,12,12,2718.79,17.0,11,420,12],["2018-03","PI",0,22,22,5440.04,99.0,22,323,22],["2018-03","PR",1,56,55,11055.69,148.0,56,1705,56],["2018-03","PR",0,313,310,47798.46,1293.0,312,3783,313],["2018-03","RJ",1,319,315,45059.03,556.5,306,12211,319],["2018-03","RJ",0,545,538,90169.07,2206.5,542,8401,545],["2018-03","RN",1,8,8,2336.56,19.0,8,315,8],["2018-03","RN",0,30,29,6520.6,131.5,30,582,30],["2018-03","RO",1,3,3,449.88,8.0,3,117,3],["2018-03","RO",0,10,10,2855.97,36.0,10,218,10],["2018-03","RR",0,5,5,2018.8,19.0,5,159,5],["2018-03","RS",1,84,83,12518.29,177.0,84,2913,84],["2018-03","RS",0,323,321,53857.12,1364.0,322,5017,323],["2018-03","SC",1,58,58,7817.3,165.0,58,1576,58],["2018-03","SC",0,189,186,34872.19,774.0,186,2573,189],["2018-03","SE",1,11,11,2148.97,15.0,11,353,11],["2018-03","SE",0,6,6,1263.55,28.0,6,72,6],["2018-03","SP",1,347,346,55998.31,915.0,343,8083,347],["2018-03","SP",0,2624,2595,373116.9,11292.5,2616,21549,2624],["2018-03","TO",1,7,7,2075.9,20.0,7,213,7],["2018-03","TO",0,13,13,3503.73,49.0,13,202,13],["2018-04","AC",1,1,1,102.57,1.0,1,72,1],["2018-04","AC",0,3,3,485.6,12.0,3,68,3],["2018-04","AL",1,7,7,2209.8,17.0,7,284,7],["2018-04","AL",0,20,20,4796.66,79.0,20,346,20],["2018-04","AM",0,6,6,893.49,28.0,6,155,6],["2018-04","AP",0,5,5,1042.8,17.0,4,133,5],["2018-04","BA",1,53,53,9367.65,120.0,51,1793,53],["2018-04","BA",0,163,162,27514.09,699.0,162,2958,163],["2018-04","CE",1,24,24,5490.54,55.0,24,983,24],["2018-04","CE",0,72,72,14397.43,309.0,72,1298,72],["2018-04","DF",1,6,5,498.13,18.0,6,133,6],["2018-04","DF",0,140,139,20969.12,592.0,138,1460,140],["2018-04","ES",1,24,24,2249.12,64.0,23,712,24],["2018-04","ES",0,116,116,16863.52,478.0,115,1679,116],["2018-04","GO",1,8,8,1186.98,12.0,7,257,8],["2018-04","GO",0,124,123,21075.22,543.0,124,1709,124],["2018-04","MA",1,7,7,1156.79,23.0,7,191,7],["2018-04","MA",0,39,39,8866.74,164.0,39,709,39],["2018-04","MG",1,23,23,4224.2,64.0,23,597,23],["2018-04","MG",0,755,749,124605.71,3216.0,752,7705,755],["2018-04","MS",1,4,4,1194.45,8.0,4,103,4],["2018-04","MS",0,39,39,5858.69,164.0,39,586,39],["2018-04","MT",1,1,1,836.7,3.0,1,29,1],["2018-04","MT",0,63,61,12705.75,284.0,63,1103,63],["2018-04","PA",1,22,22,4665.2,45.0,20,993,22],["2018-04","PA",0,44,43,9160.35,158.0,40,1051,44],["2018-04","PB",1,6,6,1045.04,7.0,6,274,6],["2018-04","PB",0,22,21,4471.33,94.0,22,379,22],["2018-04","PE",1,16,16,3514.12,31.0,16,614,16],["2018-04","PE",0,94,93,17996.38,377.0,93,1621,94],["2018-04","PI",1,4,3,2251.2,12.0,4,105,4],["2018-04","PI",0,30,30,10106.11,130.0,30,434,30],["2018-04","PR",1,6,6,839.52,22.0,6,171,6],["2018-04","PR",0,375,372,75395.68,1615.0,374,3536,375],["2018-04","RJ",1,48,48,6120.03,115.0,47,1699,48],["2018-04","RJ",0,759,749,133552.69,3170.5,752,9478,759],["2018-04","RN",1,12,12,2382.39,23.0,11,522,12],["2018-04","RN",0,20,20,5136.45,82.0,20,336,20],["2018-04","RO",0,11,11,4085.72,48.0,11,242,11],["2018-04","RR",1,1,1,730.95,1.0,1,53,1],["2018-04","RR",0,1,1,41.06,5.0,1,32,1],["2018-04","RS",1,12,12,1399.26,28.0,12,399,12],["2018-04","RS",0,333,331,57378.32,1440.0,332,4041,333],["2018-04","SC",1,6,6,717.37,12.0,5,188,6],["2018-04","SC",0,239,238,51012.38,1057.0,238,2646,239],["2018-04","SE",1,6,6,2289.9,8.0,6,240,6],["2018-04","SE",0,7,7,1243.08,29.0,7,135,7],["2018-04","SP",1,63,61,10314.36,176.0,62,1586,63],["2018-04","SP",0,2939,2921,433122.8,12664.0,2926,18964,2939],["2018-04","TO",1,1,1,860.92,5.0,1,24,1],["2018-04","TO",0,18,18,4509.59,76.0,18,282,18],["2018-05","AC",0,2,2,1501.42,8.0,2,40,2],["2018-05","AL",1,3,3,337.35,12.0,3,98,3],["2018-05","AL",0,16,14,4055.75,75.0,16,301,16],["2018-05","AM",0,9,9,2192.48,44.0,9,235,9],["2018-05","AP",0,6,6,1189.93,29.0,6,141,6],["2018-05","BA",1,51,51,8957.93,142.0,50,1644,51],["2018-05","BA",0,186,186,33365.64,758.0,185,3055,186],["2018-05","CE",1,11,11,2675.12,43.0,11,381,11],["2018-05","CE",0,61,61,11820.22,265.0,61,1113,61],["2018-05","DF",1,17,17,2727.9,51.0,17,389,17],["2018-05","DF",0,123,121,26108.46,540.0,122,1210,123],["2018-05","ES",1,25,25,3416.18,75.0,24,730,25],["2018-05","ES",0,107,106,18621.49,462.0,106,1323,107],["2018-05","GO",1,10,10,1380.83,30.0,10,275,10],["2018-05","GO",0,126,126,26156.94,508.0,126,1552,126],["2018-05","MA",1,5,5,669.41,17.0,5,99,5],["2018-05","MA",0,27,27,7920.13,112.0,27,488,27],["2018-05","MG",1,87,87,14069.85,257.0,87,2005,87],["2018-05","MG",0,664,662,105440.95,2876.5,660,6663,664],["2018-05","MS",1,5,5,1508.52,20.0,5,120,5],["2018-05","MS",0,39,39,9551.21,175.0,39,461,39],["2018-05","MT",1,3,3,758.46,8.0,3,103,3],["2018-05","MT",0,63,62,14031.44,281.0,63,948,63],["2018-05","PA",1,5,5,840.23,11.0,4,188,5],["2018-05","PA",0,35,35,8320.32,147.0,35,815,35],["2018-05","PB",1,2,2,363.15,5.0,2,81,2],["2018-05","PB",0,27,25,5546.44,126.0,27,504,27],["2018-05","PE",1,17,17,2857.01,51.0,16,508,17],["2018-05","PE",0,85,84,13649.22,361.0,85,1318,85],["2018-05","PI",1,6,6,1148.78,14.0,6,222,6],["2018-05","PI",0,24,24,7274.16,104.0,24,397,24],["2018-05","PR",1,33,33,5806.74,107.0,33,772,33],["2018-05","PR",0,275,274,48187.35,1193.0,274,2878,275],["2018-05","RJ",1,66,66,9719.93,189.0,66,1934,66],["2018-05","RJ",0,750,742,133649.32,3152.0,748,8494,750],["2018-05","RN",1,2,2,107.65,7.0,2,50,2],["2018-05","RN",0,20,20,4891.21,82.0,20,327,20],["2018-05","RO",0,17,17,3157.51,71.0,17,351,17],["2018-05","RR",0,1,1,171.69,4.0,1,18,1],["2018-05","RS",1,12,12,1759.12,37.0,11,376,12],["2018-05","RS",0,338,336,58009.84,1468.0,338,4164,338],["2018-05","SC",1,18,18,3658.75,56.0,18,491,18],["2018-05","SC",0,208,207,38120.01,912.0,207,2432,208],["2018-05","SE",1,2,2,306.43,2.0,2,75,2],["2018-05","SE",0,6,6,1014.16,25.0,6,80,6],["2018-05","SP",1,172,172,29143.33,548.0,171,3530,172],["2018-05","SP",0,2966,2938,449362.4,12953.5,2956,20284,2966],["2018-05","TO",1,4,4,1251.12,10.0,4,114,4],["2018-05","TO",0,12,12,2063.21,52.0,12,186,12],["2018-06","AC",0,3,3,597.26,14.0,3,33,3],["2018-06","AL",0,24,24,4852.93,110.0,24,479,24],["2018-06","AM",0,7,7,1211.14,28.0,7,126,7],["2018-06","AP",0,2,2,247.92,9.0,2,33,2],["2018-06","BA",1,14,14,3244.43,38.0,14,615,14],["2018-06","BA",0,184,180,38706.7,769.0,183,2872,184],["2018-06","CE",0,72,72,19726.47,314.0,72,1066,72],["2018-06","DF",1,1,1,337.2,1.0,1,35,1],["2018-06","DF",0,146,146,22543.01,637.0,145,1245,146],["2018-06","ES",1,6,6,1400.4,25.0,6,265,6],["2018-06","ES",0,117,117,19248.06,479.0,117,1367,117],["2018-06","GO",1,1,1,367.2,2.0,1,57,1],["2018-06","GO",0,104,104,17014.11,445.0,104,1153,104],["2018-06","MA",1,6,6,1452.38,11.0,6,197,6],["2018-06","MA",0,35,35,6392.99,154.0,35,604,35],["2018-06","MG",1,1,1,530.9,1.0,1,55,1],["2018-06","MG",0,713,704,124828.07,3077.0,707,5718,713],["2018-06","MS",1,1,1,272.79,4.0,1,30,1],["2018-06","MS",0,48,47,10492.96,206.0,47,538,48],["2018-06","MT",1,1,1,446.2,3.0,1,60,1],["2018-06","MT",0,57,57,12562.35,235.0,56,769,57],["2018-06","PA",0,54,54,11950.55,239.0,54,938,54],["2018-06","PB",1,1,1,182.83,1.0,1,33,1],["2018-06","PB",0,27,27,14038.3,113.0,27,399,27],["2018-06","PE",1,2,2,438.39,3.0,2,106,2],["2018-06","PE",0,89,89,17382.99,407.0,89,982,89],["2018-06","PI",1,9,9,1233.32,21.0,9,303,9],["2018-06","PI",0,20,20,4766.64,86.0,20,346,20],["2018-06","PR",0,306,304,50248.06,1300.0,304,2563,306],["2018-06","RJ",1,10,10,1916.28,19.0,10,402,10],["2018-06","RJ",0,697,693,117330.2,2961.0,692,6726,697],["2018-06","RN",0,35,35,8396.0,153.0,35,468,35],["2018-06","RO",0,11,11,2418.97,42.0,11,167,11],["2018-06","RR",0,5,5,1642.41,19.0,5,91,5],["2018-06","RS",1,4,4,935.7,8.0,4,216,4],["2018-06","RS",0,300,300,52211.94,1326.0,299,3299,300],["2018-06","SC",0,205,203,39055.27,877.0,205,1959,205],["2018-06","SE",0,25,25,4413.51,111.0,25,358,25],["2018-06","SP",1,26,26,3741.52,75.0,26,616,26],["2018-06","SP",0,2712,2697,388325.3,11769.0,2706,15954,2709],["2018-06","TO",0,18,18,4987.03,73.0,18,246,18],["2018-07","AC",0,4,4,1769.95,18.0,4,54,4],["2018-07","AL",1,4,4,634.33,6.0,4,169,4],["2018-07","AL",0,18,18,4058.25,81.0,18,332,18],["2018-07","AM",1,1,1,195.53,4.0,1,37,1],["2018-07","AM",0,17,17,2402.88,68.0,17,358,17],["2018-07","AP",0,6,6,1613.63,23.0,6,184,6],["2018-07","BA",1,17,17,4012.12,47.0,15,531,17],["2018-07","BA",0,228,226,45906.25,985.0,228,2681,228],["2018-07","CE",1,2,2,187.07,2.0,2,62,2],["2018-07","CE",0,82,81,16395.74,359.0,82,976,82],["2018-07","DF",1,7,7,686.58,13.0,7,204,7],["2018-07","DF",0,158,155,26557.46,698.0,158,1266,158],["2018-07","ES",1,12,12,8711.88,47.0,11,273,12],["2018-07","ES",0,110,109,24807.58,469.0,109,1172,110],["2018-07","GO",1,6,6,1508.78,13.0,6,184,6],["2018-07","GO",0,106,102,22870.66,455.0,106,1127,106],["2018-07","MA",1,7,7,1392.73,16.0,7,173,7],["2018-07","MA",0,32,32,6354.03,134.0,32,502,32],["2018-07","MG",1,11,11,1327.7,31.0,10,372,11],["2018-07","MG",0,633,626,107434.47,2726.0,631,4750,633],["2018-07","MS",1,2,2,317.22,6.0,2,41,2],["2018-07","MS",0,47,47,7978.12,208.0,47,504,47],["2018-07","MT",0,47,47,12645.68,209.0,47,579,47],["2018-07","PA",1,3,3,416.74,6.0,3,105,3],["2018-07","PA",0,54,54,15434.9,238.0,54,743,54],["2018-07","PB",1,2,2,217.33,3.0,2,63,2],["2018-07","PB",0,49,48,19722.7,209.0,49,663,49],["2018-07","PE",1,8,8,1672.68,16.0,8,290,8],["2018-07","PE",0,128,126,28508.55,571.0,128,1432,128],["2018-07","PI",1,3,3,465.62,11.0,3,74,3],["2018-07","PI",0,29,29,8005.49,114.0,28,404,29],["2018-07","PR",1,8,8,1418.35,25.0,6,200,8],["2018-07","PR",0,306,304,52307.14,1354.0,306,2374,306],["2018-07","RJ",1,25,25,5077.46,78.0,25,541,25],["2018-07","RJ",0,671,662,111671.08,2898.0,663,5805,671],["2018-07","RN",0,29,29,9679.73,119.0,27,365,29],["2018-07","RO",0,16,16,5249.38,70.0,16,205,16],["2018-07","RR",0,5,5,1960.59,25.0,5,92,5],["2018-07","RS",1,6,6,691.2,23.0,6,182,6],["2018-07","RS",0,302,299,47588.47,1305.0,302,2885,302],["2018-07","SC",1,4,4,612.23,12.0,4,95,4],["2018-07","SC",0,191,190,36225.16,849.0,191,1653,191],["2018-07","SE",1,2,2,258.79,8.0,2,61,2],["2018-07","SE",0,24,24,5252.24,103.0,24,301,24],["2018-07","SP",1,144,143,22139.82,454.0,140,2485,144],["2018-07","SP",0,2571,2551,349764.48,11222.0,2557,14491,2568],["2018-07","TO",1,2,2,190.83,10.0,2,51,2],["2018-07","TO",0,20,20,3604.26,90.0,20,258,20],["2018-08","AC",0,3,3,604.52,15.0,3,40,3],["2018-08","AL",0,16,16,2913.71,70.0,16,221,16],["2018-08","AM",0,4,4,512.5,15.0,4,77,4],["2018-08","AP",0,2,2,257.4,10.0,2,32,2],["2018-08","BA",1,2,2,259.89,8.0,2,41,2],["2018-08","BA",0,157,157,25839.56,675.0,157,1721,157],["2018-08","CE",0,55,55,11881.57,241.0,55,701,55],["2018-08","DF",1,7,7,1213.75,18.0,7,134,7],["2018-08","DF",0,136,136,22207.96,588.0,136,1109,136],["2018-08","ES",1,1,1,95.65,5.0,1,16,1],["2018-08","ES",0,102,101,19270.45,440.0,102,973,102],["2018-08","GO",1,5,5,2459.84,17.0,5,94,5],["2018-08","GO",0,112,112,18744.81,490.0,112,1075,112],["2018-08","MA",1,3,3,238.47,11.0,3,36,3],["2018-08","MA",0,26,26,4961.56,113.0,26,317,26],["2018-08","MG",1,22,22,3160.55,87.0,22,298,22],["2018-08","MG",0,678,675,110423.32,2969.5,676,4671,678],["2018-08","MS",1,13,13,2412.51,37.0,13,236,13],["2018-08","MS",0,22,22,4139.43,100.0,22,270,22],["2018-08","MT",1,1,1,128.78,5.0,1,12,1],["2018-08","MT",0,38,38,5603.86,169.0,38,418,38],["2018-08","PA",0,43,43,10965.9,193.0,43,577,43],["2018-08","PB",1,2,2,635.71,7.0,2,39,2],["2018-08","PB",0,26,26,8496.03,112.0,26,324,26],["2018-08","PE",1,4,4,451.3,6.0,4,140,4],["2018-08","PE",0,79,79,14696.86,348.0,79,833,79],["2018-08","PI",0,20,20,3864.86,81.0,20,230,20],["2018-08","PR",1,16,16,2822.63,55.0,16,243,16],["2018-08","PR",0,311,306,43718.41,1381.0,310,2248,311],["2018-08","RJ",1,60,60,8462.76,166.0,59,804,60],["2018-08","RJ",0,663,658,102734.79,2889.0,660,4864,663],["2018-08","RN",1,1,1,97.67,4.0,1,20,1],["2018-08","RN",0,19,19,5896.08,88.0,19,209,19],["2018-08","RO",0,8,8,3236.63,39.0,8,96,8],["2018-08","RS",1,14,14,4731.12,48.0,14,211,14],["2018-08","RS",0,279,274,47032.6,1244.0,278,2562,279],["2018-08","SC",1,12,12,1325.82,45.0,12,163,12],["2018-08","SC",0,189,188,36878.67,829.0,188,1566,189],["2018-08","SE",0,23,23,5600.79,100.0,23,276,23],["2018-08","SP",1,494,493,68681.88,1780.0,486,4380,494],["2018-08","SP",0,2670,2651,375088.17,11726.0,2666,13845,2670],["2018-08","TO",1,3,3,150.33,14.0,3,49,3],["2018-08","TO",0,10,10,2515.18,46.0,10,105,10]],"seg":[["Champions","BA",8,3823.18,875],["Champions","CE",1,515.55,26],["Champions","DF",3,1282.63,464],["Champions","ES",2,1398.64,267],["Champions","GO",4,2040.62,340],["Champions","MA",1,603.9,151],["Champions","MG",20,8696.61,2742],["Champions","MT",1,297.96,138],["Champions","PA",1,435.57,194],["Champions","PB",1,1056.33,112],["Champions","PE",2,2217.35,97],["Champions","PI",1,158.6,27],["Champions","PR",3,917.79,368],["Champions","RJ",26,14553.24,3476],["Champions","RO",2,912.83,284],["Champions","RS",7,9078.37,455],["Champions","SC",2,1182.26,103],["Champions","SP",72,36295.41,8340],["Lapsed High-Value (one-time)","AC",24,8557.16,9778],["Lapsed High-Value (one-time)","AL",100,39698.15,39796],["Lapsed High-Value (one-time)","AM",28,7998.9,11741],["Lapsed High-Value (one-time)","AP",13,5060.27,5582],["Lapsed High-Value (one-time)","BA",536,167549.27,213071],["Lapsed High-Value (one-time)","CE",275,97354.84,108066],["Lapsed High-Value (one-time)","DF",294,97854.81,112613],["Lapsed High-Value (one-time)","ES",311,83858.27,121022],["Lapsed High-Value (one-time)","GO",327,101750.88,129746],["Lapsed High-Value (one-time)","MA",156,52322.22,60778],["Lapsed High-Value (one-time)","MG",1661,495322.98,656514],["Lapsed High-Value (one-time)","MS",102,41550.52,40004],["Lapsed High-Value (one-time)","MT",159,62182.66,62011],["Lapsed High-Value (one-time)","PA",220,80266.76,88564],["Lapsed High-Value (one-time)","PB",115,44755.33,46503],["Lapsed High-Value (one-time)","PE",288,94639.31,109552],["Lapsed High-Value (one-time)","PI",98,30606.62,41067],["Lapsed High-Value (one-time)","PR",678,203896.1,267382],["Lapsed High-Value (one-time)","RJ",2024,623054.86,789525],["Lapsed High-Value (one-time)","RN",100,31093.13,40046],["Lapsed High-Value (one-time)","RO",59,21565.72,23194],["Lapsed High-Value (one-time)","RR",5,1145.03,2031],["Lapsed High-Value (one-time)","RS",841,248579.81,333334],["Lapsed High-Value (one-time)","SC",537,161478.4,213323],["Lapsed High-Value (one-time)","SE",79,26450.06,32443],["Lapsed High-Value (one-time)","SP",4689,1390321.98,1843416],["Lapsed High-Value (one-time)","TO",59,21305.19,24587],["Lost / Dormant","AC",18,1348.41,7724],["Lost / Dormant","AL",79,6671.21,32695],["Lost / Dormant","AM",34,2491.64,14103],["Lost / Dormant","AP",9,773.88,3525],["Lost / Dormant","BA",747,57715.74,292146],["Lost / Dormant","CE",283,22714.76,111368],["Lost / Dormant","DF",433,32398.47,168714],["Lost / Dormant","ES",478,35871.0,185911],["Lost / Dormant","GO",427,32036.84,166732],["Lost / Dormant","MA",162,13208.87,66253],["Lost / Dormant","MG",2753,201764.6,1090054],["Lost / Dormant","MS",137,10323.39,54159],["Lost / Dormant","MT",184,14324.25,72209],["Lost / Dormant","PA",203,15438.3,82417],["Lost / Dormant","PB",89,7617.87,36540],["Lost / Dormant","PE",323,26005.68,128558],["Lost / Dormant","PI",89,7613.72,35109],["Lost / Dormant","PR",1161,83008.01,471413],["Lost / Dormant","RJ",2993,227431.07,1185516],["Lost / Dormant","RN",96,7644.44,38023],["Lost / Dormant","RO",51,3948.98,22258],["Lost / Dormant","RR",14,930.57,6364],["Lost / Dormant","RS",1368,101378.3,542362],["Lost / Dormant","SC",864,61699.84,341966],["Lost / Dormant","SE",85,6890.75,35231],["Lost / Dormant","SP",9438,655967.41,3717012],["Lost / Dormant","TO",51,4102.65,20086],["Loyal (cooling)","AM",1,518.5,558],["Loyal (cooling)","DF",1,185.09,373],["Loyal (cooling)","ES",4,1414.08,1374],["Loyal (cooling)","GO",1,735.72,368],["Loyal (cooling)","MG",6,3467.43,2199],["Loyal (cooling)","MS",3,1072.02,1207],["Loyal (cooling)","MT",1,191.1,374],["Loyal (cooling)","PA",1,281.18,444],["Loyal (cooling)","PB",1,214.97,379],["Loyal (cooling)","PE",1,515.37,333],["Loyal (cooling)","PI",1,839.62,331],["Loyal (cooling)","PR",8,2595.85,3894],["Loyal (cooling)","RJ",12,5232.18,4503],["Loyal (cooling)","RS",8,5199.21,3429],["Loyal (cooling)","SC",3,2677.19,1137],["Loyal (cooling)","SP",19,4942.48,6758],["Needs Attention","AC",15,2877.57,3378],["Needs Attention","AL",70,13518.23,15065],["Needs Attention","AM",26,6965.0,5639],["Needs Attention","AP",18,4845.66,4138],["Needs Attention","BA",592,109806.71,130695],["Needs Attention","CE",234,39483.28,51649],["Needs Attention","DF",401,59991.28,88502],["Needs Attention","ES",375,52728.14,82133],["Needs Attention","GO",407,59282.08,89973],["Needs Attention","MA",146,31147.57,32257],["Needs Attention","MG",2166,340571.01,475717],["Needs Attention","MS",160,26559.08,34671],["Needs Attention","MT",185,31005.99,40579],["Needs Attention","PA",177,37459.11,38914],["Needs Attention","PB",104,21411.66,23073],["Needs Attention","PE",308,56276.96,67575],["Needs Attention","PI",100,17865.25,22050],["Needs Attention","PR",945,138281.16,207089],["Needs Attention","RJ",2302,367648.37,504680],["Needs Attention","RN",96,17108.62,21298],["Needs Attention","RO",42,7568.15,9281],["Needs Attention","RR",5,833.18,969],["Needs Attention","RS",954,151071.44,209088],["Needs Attention","SC",744,108191.14,163035],["Needs Attention","SE",52,12480.5,11529],["Needs Attention","SP",7401,1015803.78,1631287],["Needs Attention","TO",49,7847.39,10686],["New Customers","AC",2,151.15,160],["New Customers","AL",62,5295.78,6267],["New Customers","AM",24,1907.28,2086],["New Customers","AP",12,1147.17,1226],["New Customers","BA",635,49275.13,59657],["New Customers","CE",211,17310.61,20333],["New Customers","DF",474,34935.56,40487],["New Customers","ES",417,30591.44,39870],["New Customers","GO",364,27806.36,34625],["New Customers","MA",104,8738.73,10281],["New Customers","MG",2391,185173.0,218959],["New Customers","MS",150,11352.15,14300],["New Customers","MT",149,12211.47,13351],["New Customers","PA",119,9732.35,11511],["New Customers","PB",58,5032.55,4984],["New Customers","PE",259,21114.43,24887],["New Customers","PI",61,5577.93,5514],["New Customers","PR",1096,83303.85,99161],["New Customers","RJ",2418,184340.79,220992],["New Customers","RN",69,5708.31,6309],["New Customers","RO",20,1678.09,1643],["New Customers","RR",2,143.69,165],["New Customers","RS",1063,81902.48,98849],["New Customers","SC",664,51421.42,62265],["New Customers","SE",42,3691.45,3464],["New Customers","SP",10814,741105.58,945481],["New Customers","TO",50,4207.71,4064],["New High-Value","AC",13,4807.6,832],["New High-Value","AL",66,23080.39,6192],["New High-Value","AM",25,6256.74,2078],["New High-Value","AP",13,3709.0,1283],["New High-Value","BA",558,174743.26,50881],["New High-Value","CE",234,83509.76,22671],["New High-Value","DF",356,105547.28,31879],["New High-Value","ES",290,96073.09,25844],["New High-Value","GO",310,97611.61,28304],["New High-Value","MA",117,36652.63,10693],["New High-Value","MG",1703,497885.41,158873],["New High-Value","MS",114,39628.48,10372],["New High-Value","MT",149,53390.17,14153],["New High-Value","PA",181,62433.02,16404],["New High-Value","PB",126,54212.45,10595],["New High-Value","PE",334,98001.61,29152],["New High-Value","PI",106,39378.71,10230],["New High-Value","PR",747,230724.17,68841],["New High-Value","RJ",1786,522153.86,164712],["New High-Value","RN",93,35771.45,8531],["New High-Value","RO",49,18888.19,4528],["New High-Value","RR",13,5223.8,1418],["New High-Value","RS",783,227175.42,74207],["New High-Value","SC",543,176988.83,49457],["New High-Value","SE",62,17448.46,4759],["New High-Value","SP",5583,1621630.06,504021],["New High-Value","TO",51,20154.46,5121],["Repeat Buyers","AC",4,1844.36,1372],["Repeat Buyers","AL",10,5932.03,2792],["Repeat Buyers","AM",2,1458.12,279],["Repeat Buyers","AP",1,605.83,361],["Repeat Buyers","BA",82,28666.91,19569],["Repeat Buyers","CE",19,5487.36,4580],["Repeat Buyers","DF",56,14051.35,12183],["Repeat Buyers","ES",50,15614.74,12578],["Repeat Buyers","GO",54,13474.91,11148],["Repeat Buyers","MA",12,4599.09,2741],["Repeat Buyers","MG",298,86635.76,68070],["Repeat Buyers","MS",15,3976.15,3690],["Repeat Buyers","MT",27,7832.26,6374],["Repeat Buyers","PA",20,5981.26,5072],["Repeat Buyers","PB",10,3935.63,2150],["Repeat Buyers","PE",33,10170.97,8607],["Repeat Buyers","PI",8,3231.72,1988],["Repeat Buyers","PR",130,39575.59,28601],["Repeat Buyers","RJ",352,110993.91,77656],["Repeat Buyers","RN",10,3402.35,2411],["Repeat Buyers","RO",7,2285.84,2104],["Repeat Buyers","RR",1,763.25,45],["Repeat Buyers","RS",143,37438.85,32675],["Repeat Buyers","SC",87,30753.69,17528],["Repeat Buyers","SE",7,3172.88,1575],["Repeat Buyers","SP",1128,304533.6,243066],["Repeat Buyers","TO",7,2389.97,1710]],"stc":{"AC":[76,4],"AL":[387,10],"AM":[140,3],"AP":[66,1],"BA":[3158,90],"CE":[1257,20],"DF":[2018,60],"ES":[1927,56],"GO":[1894,59],"MA":[698,13],"MG":[10998,324],"MS":[681,18],"MT":[855,29],"PA":[922,22],"PB":[504,12],"PE":[1548,36],"PI":[464,10],"PR":[4768,141],"RJ":[11913,390],"RN":[464,10],"RO":[230,9],"RR":[40,1],"RS":[5167,158],"SC":[3444,92],"SE":[327,7],"SP":[39144,1219],"TO":[267,7]},"cohorts":["2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07"],"matrix":{"2017-01":[0.279,0.279,0.139,0.418,0.139,0.418,0.139,0.139,null,0.418,0.139,0.697],"2017-02":[0.184,0.307,0.123,0.43,0.123,0.246,0.184,0.123,0.184,0.123,0.307,0.123],"2017-03":[0.439,0.36,0.4,0.36,0.16,0.16,0.32,0.32,0.08,0.36,0.12,0.2],"2017-04":[0.621,0.222,0.177,0.266,0.266,0.355,0.31,0.31,0.177,0.266,0.089,0.044],"2017-05":[0.464,0.464,0.29,0.29,0.319,0.406,0.145,0.261,0.261,0.261,0.348,0.232],"2017-06":[0.494,0.395,0.428,0.296,0.395,0.362,0.23,0.132,0.198,0.296,0.362,0.165],"2017-07":[0.533,0.346,0.24,0.293,0.213,0.32,0.107,0.187,0.267,0.213,0.293,0.133],"2017-08":[0.69,0.345,0.271,0.345,0.518,0.296,0.271,0.148,0.148,0.246,0.197,0.123],"2017-09":[0.699,0.549,0.275,0.45,0.225,0.225,0.25,0.275,0.175,0.25,0.075,null],"2017-10":[0.716,0.254,0.092,0.231,0.208,0.208,0.37,0.277,0.185,0.208,null,null],"2017-11":[0.567,0.368,0.17,0.17,0.184,0.113,0.184,0.127,0.057,null,null,null],"2017-12":[0.206,0.281,0.337,0.262,0.206,0.169,0.019,0.187,null,null,null,null],"2018-01":[0.336,0.365,0.292,0.292,0.161,0.175,0.234,null,null,null,null,null],"2018-02":[0.35,0.398,0.302,0.254,0.223,0.207,null,null,null,null,null,null],"2018-03":[0.399,0.295,0.295,0.118,0.118,null,null,null,null,null,null,null],"2018-04":[0.593,0.304,0.243,0.137,null,null,null,null,null,null,null,null],"2018-05":[0.523,0.261,0.184,null,null,null,null,null,null,null,null,null],"2018-06":[0.425,0.272,null,null,null,null,null,null,null,null,null,null],"2018-07":[0.521,null,null,null,null,null,null,null,null,null,null,null]},"scen":[{"uplift_pp":1,"new_repeat_customers":934.0,"extra_revenue":149306.0},{"uplift_pp":2,"new_repeat_customers":1867.0,"extra_revenue":298452.0},{"uplift_pp":3,"new_repeat_customers":2801.0,"extra_revenue":447758.0},{"uplift_pp":5,"new_repeat_customers":4668.0,"extra_revenue":746209.0}],"winback":[{"winback_rate_pct":2,"customers_won_back":276.0,"extra_revenue":84940.0},{"winback_rate_pct":5,"customers_won_back":689.0,"extra_revenue":212042.0},{"winback_rate_pct":10,"customers_won_back":1378.0,"extra_revenue":424083.0}]};
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const SEG_HI = "Lapsed High-Value (one-time)";
+const NAMES = {AC:"Acre",AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MG:"Minas Gerais",MS:"Mato Grosso do Sul",MT:"Mato Grosso",PA:"Pará",PB:"Paraíba",PE:"Pernambuco",PI:"Piauí",PR:"Paraná",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RO:"Rondônia",RR:"Roraima",RS:"Rio Grande do Sul",SC:"Santa Catarina",SE:"Sergipe",SP:"São Paulo",TO:"Tocantins"};
+const TILES = {RR:[0,2],AP:[0,4],AM:[1,1],PA:[1,3],MA:[1,4],CE:[1,5],RN:[1,6],AC:[2,0],RO:[2,1],MT:[2,2],TO:[2,3],PI:[2,4],PE:[2,5],PB:[2,6],MS:[3,2],GO:[3,3],BA:[3,4],AL:[3,5],SE:[3,6],DF:[4,3],MG:[4,4],ES:[4,5],PR:[5,3],SP:[5,4],RJ:[5,5],SC:[6,3],RS:[7,3]};
+const FM = D.monthsAll.filter(m => m >= "2017-01");
+const S = { sel: new Set(), from: FM[0], to: FM[FM.length - 1], seg: SEG_HI, tab: "overview", metric: "revenue" };
+const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ml = m => MN[+m.slice(5) - 1] + " " + m.slice(2, 4);
+const nf = new Intl.NumberFormat("en-US");
+const money = v => v >= 1e6 ? "R$ " + (v / 1e6).toFixed(2) + "M" : v >= 1e4 ? "R$ " + Math.round(v / 1e3) + "K" : v >= 1e3 ? "R$ " + (v / 1e3).toFixed(1) + "K" : "R$ " + Math.round(v);
+const moneyBig = v => v >= 1e6 ? "R$ " + (v / 1e6).toFixed(1) + "M" : money(v);
+const compact = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "K" : String(Math.round(v));
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const sd = (a, b) => b ? a / b : 0;
+const inSel = s => S.sel.size === 0 || S.sel.has(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const METRICS = {
+  revenue: { label: "Revenue", fmt: money, ramp: "w", time: true },
+  orders: { label: "Orders", fmt: v => nf.format(Math.round(v)), ramp: "w", time: true },
+  aov: { label: "Order value", fmt: v => "R$ " + v.toFixed(0), ramp: "w", time: true },
+  repeat: { label: "Repeat rate", fmt: v => pct(v), ramp: "w", time: false },
+  late: { label: "Late rate", fmt: v => pct(v), ramp: "r", time: true },
+  days: { label: "Delivery days", fmt: v => v.toFixed(1) + " d", ramp: "r", time: true },
+  review: { label: "Review", fmt: v => v.toFixed(2), ramp: "w", time: true }
+};
+
+/* ---------- colour ---------- */
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let RAMPS = null;
+const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function ramp(k, t) {
+  if (!RAMPS) { RAMPS = {}; ["w", "r"].forEach(q => RAMPS[q] = [0, 1, 2, 3, 4].map(i => hex(css("--" + q + i)))); }
+  const st = RAMPS[k]; t = Math.max(0, Math.min(1, t)); const f = t * 4, i = Math.min(3, Math.floor(f)), u = f - i;
+  const c = st[i].map((v, j) => Math.round(v + (st[i + 1][j] - v) * u));
+  return { bg: `rgb(${c})`, light: (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255 > 0.52 };
+}
+
+/* ---------- svg + tooltip helpers ---------- */
+function add(p, t, a = {}, txt) { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (txt !== undefined) n.textContent = txt; p.appendChild(n); return n; }
+function mk(w, h, label) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("role", "img"); if (label) s.setAttribute("aria-label", label); return s; }
+function niceScale(max, ticks = 4) { const raw = max / ticks || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag; const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag; return { step, max: step * Math.ceil(max / step) }; }
+const tip = $("#tip");
+function showTip(html, e) { tip.innerHTML = html; tip.style.display = "block"; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14; tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; }
+const hideTip = () => { tip.style.display = "none"; };
+function linkHover(s) { $$("[data-s]").forEach(n => n.classList.toggle("lh-dim", !!s && n.dataset.s !== s)); }
+function animNum(el, to, fmt) {
+  const from = el._v == null ? 0 : el._v; el._v = to;
+  if (reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), d = 450;
+  const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1 && el._v === to) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- data helpers ---------- */
+function rowsO(o = {}) {
+  const f = o.allMonths ? "0000" : S.from, t = o.allMonths ? "9999" : S.to;
+  return D.orders.filter(r => r[0] >= f && r[0] <= t && (o.ignoreState || inSel(r[1])));
+}
+function agg(rows) {
+  const a = { o: 0, rev: 0, rs: 0, rn: 0, dd: 0, dn: 0, late: 0, lrs: 0, lrn: 0, ors: 0, orn: 0 };
+  for (const r of rows) { a.o += r[3]; a.rev += r[5]; a.rs += r[6]; a.rn += r[7]; a.dd += r[8]; a.dn += r[9]; if (r[2]) { a.late += r[3]; a.lrs += r[6]; a.lrn += r[7]; } else { a.ors += r[6]; a.orn += r[7]; } }
+  return a;
+}
+function custs(only) { let c = 0, r = 0; for (const s in D.stc) if (only ? only === s : inSel(s)) { c += D.stc[s][0]; r += D.stc[s][1]; } return { c, r }; }
+function segAgg() {
+  const m = {}; for (const r of D.seg) if (inSel(r[1])) { const x = m[r[0]] || (m[r[0]] = { seg: r[0], c: 0, rev: 0, rec: 0 }); x.c += r[2]; x.rev += r[3]; x.rec += r[4]; }
+  return Object.values(m).sort((a, b) => b.rev - a.rev);
+}
+function stateStats() {
+  const m = {}; for (const r of rowsO({ ignoreState: true })) { const x = m[r[1]] || (m[r[1]] = { s: r[1], o: 0, rev: 0, dd: 0, dn: 0, rs: 0, rn: 0, late: 0 }); x.o += r[3]; x.rev += r[5]; x.dd += r[8]; x.dn += r[9]; x.rs += r[6]; x.rn += r[7]; if (r[2]) x.late += r[3]; }
+  return D.states.map(s => {
+    const x = m[s] || { s, o: 0, rev: 0, dd: 0, dn: 0, rs: 0, rn: 0, late: 0 }, c = D.stc[s] || [0, 0];
+    return { ...x, c: c[0], rep: c[1], v: { revenue: x.rev, orders: x.o, aov: x.o ? x.rev / x.o : null, repeat: c[0] ? c[1] / c[0] : null, late: x.o >= 30 ? x.late / x.o : null, days: x.o >= 30 ? sd(x.dd, x.dn) : null, review: x.o >= 30 ? sd(x.rs, x.rn) : null } };
+  });
+}
+function monthSeries(metric) {
+  const by = {}; for (const r of rowsO({ allMonths: true })) { const x = by[r[0]] || (by[r[0]] = { o: 0, rev: 0, dd: 0, dn: 0, rs: 0, rn: 0, late: 0 }); x.o += r[3]; x.rev += r[5]; x.dd += r[8]; x.dn += r[9]; x.rs += r[6]; x.rn += r[7]; if (r[2]) x.late += r[3]; }
+  return FM.map(m => { const x = by[m] || { o: 0, rev: 0, dd: 0, dn: 0, rs: 0, rn: 0, late: 0 };
+    const v = { revenue: x.rev, orders: x.o, aov: sd(x.rev, x.o), late: sd(x.late, x.o), days: sd(x.dd, x.dn), review: sd(x.rs, x.rn) }[metric];
+    return { m, y: v, extra: nf.format(x.o) + " orders" }; });
+}
+function toggleState(s) { S.sel.has(s) ? S.sel.delete(s) : S.sel.add(s); syncUI(); render(); }
+const scope = () => S.sel.size === 0 ? "all states" : S.sel.size === 1 ? NAMES[[...S.sel][0]] : S.sel.size + " states";
+const rangeTxt = () => S.from === S.to ? ml(S.from) : ml(S.from) + " to " + ml(S.to);
+
+/* ---------- chart: timeline with brush ---------- */
+function timeline(host, pts, o) {
+  host.innerHTML = "";
+  const W = 760, H = 300, m = { l: 50, r: 16, t: 24, b: 28 };
+  const s = mk(W, H, o.label); host.appendChild(s);
+  const max = Math.max(...pts.map(p => p.y), o.minMax || 0.0001), sc = niceScale(max), n = pts.length;
+  const x = i => m.l + (W - m.l - m.r) * (n === 1 ? .5 : i / (n - 1)), y = v => H - m.b - (H - m.t - m.b) * v / sc.max;
+  for (let v = 0; v <= sc.max + 1e-9; v += sc.step) { add(s, "line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }); add(s, "text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, o.tick(v)); }
+  pts.forEach((p, i) => { if (i % (n > 14 ? 2 : 1) === 0) add(s, "text", { x: x(i), y: H - 8, "text-anchor": "middle" }, p.lab || ml(p.m)); });
+  const path = idx => idx.map((i, k) => (k ? "L" : "M") + x(i).toFixed(1) + " " + y(pts[i].y).toFixed(1)).join(" ");
+  const all = pts.map((_, i) => i), inr = o.inRange ? all.filter(o.inRange) : all;
+  add(s, "path", { d: path(all), fill: "none", stroke: "var(--mute)", "stroke-width": 2 });
+  if (inr.length) {
+    add(s, "path", { d: path(inr) + ` L${x(inr[inr.length - 1])} ${y(0)} L${x(inr[0])} ${y(0)} Z`, fill: o.color, opacity: .13 });
+    add(s, "path", { d: path(inr), fill: "none", stroke: o.color, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    if (!o.noPeak) {
+      let pk = inr[0]; inr.forEach(i => { if (pts[i].y > pts[pk].y) pk = i; });
+      add(s, "circle", { cx: x(pk), cy: y(pts[pk].y), r: 5.5, fill: "var(--hi)", stroke: "var(--card)", "stroke-width": 2 });
+      const right = x(pk) > W - 160;
+      add(s, "text", { x: x(pk) + (right ? -9 : 9), y: y(pts[pk].y) - 9, "text-anchor": right ? "end" : "start", class: "v" }, "Peak " + ml(pts[pk].m) + ": " + o.fmt(pts[pk].y));
+    }
+  }
+  if (o.mark != null) { add(s, "line", { x1: x(o.mark), x2: x(o.mark), y1: m.t, y2: H - m.b, stroke: "var(--hi)", "stroke-dasharray": "4 4" }); add(s, "circle", { cx: x(o.mark), cy: y(pts[o.mark].y), r: 6, fill: "var(--hi)", stroke: "var(--card)", "stroke-width": 2 }); }
+  const cross = add(s, "line", { y1: m.t, y2: H - m.b, stroke: "var(--ink2)", "stroke-dasharray": "3 3", opacity: 0 });
+  const dot = add(s, "circle", { r: 5, fill: o.color, stroke: "var(--card)", "stroke-width": 2, opacity: 0 });
+  const brush = add(s, "rect", { y: m.t, height: H - m.t - m.b, fill: "var(--hi)", opacity: 0, rx: 4 });
+  const hit = add(s, "rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", style: o.brush ? "cursor:crosshair" : "" });
+  const idxAt = e => { const r = s.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width; return Math.max(0, Math.min(n - 1, Math.round((px - m.l) / (W - m.l - m.r) * (n - 1)))); };
+  let d0 = null;
+  hit.addEventListener("pointerdown", e => { if (!o.brush) return; d0 = idxAt(e); hit.setPointerCapture(e.pointerId); });
+  hit.addEventListener("pointermove", e => {
+    const i = idxAt(e);
+    if (d0 != null) { const a = Math.min(d0, i), b = Math.max(d0, i); brush.setAttribute("x", x(a) - 6); brush.setAttribute("width", x(b) - x(a) + 12); brush.setAttribute("opacity", .18); hideTip(); return; }
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", .6);
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(pts[i].y)); dot.setAttribute("opacity", 1);
+    showTip(`<b>${pts[i].lab || ml(pts[i].m)}</b><br>${o.name}: ${o.fmt(pts[i].y)}${pts[i].extra ? "<br>" + pts[i].extra : ""}`, e);
+  });
+  hit.addEventListener("pointerup", e => { if (d0 == null) return; const i = idxAt(e), a = Math.min(d0, i), b = Math.max(d0, i); d0 = null; brush.setAttribute("opacity", 0); if (b > a && o.onBrush) o.onBrush(pts[a].m, pts[b].m); });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
+  hit.addEventListener("dblclick", () => { if (o.brush) { S.from = FM[0]; S.to = FM[FM.length - 1]; syncUI(); render(); } });
+}
+
+/* ---------- chart: tile map ---------- */
+function tileMap(host, stats, metric) {
+  host.innerHTML = ""; const M = METRICS[metric], T = 62, G = 6, W = 7 * (T + G) + T, H = 7 * (T + G) + T;
+  const s = mk(W, H, "Tile map of Brazilian states coloured by " + M.label); host.appendChild(s);
+  const vals = stats.map(x => x.v[metric]).filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
+  $("#mapLo").textContent = M.fmt(lo); $("#mapHi").textContent = M.fmt(hi);
+  $("#mapRamp").className = "g " + M.ramp;
+  stats.forEach(x => {
+    const [r, c] = TILES[x.s]; if (!TILES[x.s]) return;
+    const v = x.v[metric], col = v == null ? { bg: "var(--soft)", light: true } : ramp(M.ramp, hi === lo ? .5 : (v - lo) / (hi - lo));
+    const sel = S.sel.has(x.s), g = add(s, "g", { class: "click tile", "data-s": x.s, tabindex: 0, role: "button", "aria-label": `${NAMES[x.s]}: ${v == null ? "no data" : M.fmt(v)}`, "aria-pressed": sel });
+    add(g, "rect", { x: c * (T + G), y: r * (T + G), width: T, height: T, rx: 12, fill: col.bg, stroke: sel ? "var(--ink)" : "transparent", "stroke-width": 3 });
+    const tc = col.light ? "var(--ink)" : "#fff";
+    add(g, "text", { x: c * (T + G) + T / 2, y: r * (T + G) + T / 2 - 1, "text-anchor": "middle", style: `fill:${tc};font-weight:700;font-size:14px` }, x.s);
+    add(g, "text", { x: c * (T + G) + T / 2, y: r * (T + G) + T / 2 + 14, "text-anchor": "middle", style: `fill:${tc};font-size:10px;opacity:.9` }, v == null ? "n/a" : (metric === "revenue" ? compact(v) : M.fmt(v)));
+    g.addEventListener("click", () => toggleState(x.s));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleState(x.s); } });
+    g.addEventListener("pointermove", e => { linkHover(x.s); showTip(`<b>${NAMES[x.s]}</b><br>${M.label}: ${v == null ? "n/a" : M.fmt(v)}<br>${money(x.rev)} revenue, ${nf.format(x.o)} orders`, e); });
+    g.addEventListener("pointerleave", () => { linkHover(null); hideTip(); });
+  });
+  if (S.sel.size) $$("g.tile", s).forEach(g => { if (!S.sel.has(g.dataset.s)) g.style.opacity = .55; });
+}
+
+/* ---------- chart: ranked bars ---------- */
+function ranked(host, items, o) {
+  host.innerHTML = "";
+  const W = 560, rowH = 30, m = { l: 38, r: 84, t: 2, b: 2 }, H = m.t + m.b + items.length * rowH;
+  const s = mk(W, H, o.label); host.appendChild(s);
+  const max = Math.max(...items.map(i => i.value), 0.0001);
+  items.forEach((it, k) => {
+    const y0 = m.t + k * rowH, bw = Math.max(3, (W - m.l - m.r) * it.value / max), g = add(s, "g", { class: "click tile", "data-s": it.key });
+    add(g, "rect", { x: 0, y: y0, width: W, height: rowH, fill: "transparent" });
+    add(g, "text", { x: m.l - 8, y: y0 + rowH / 2 + 4, "text-anchor": "end", class: "v" }, it.key);
+    add(g, "rect", { x: m.l, y: y0 + 6, width: bw, height: 18, rx: 5, fill: it.color });
+    add(g, "text", { x: m.l + bw + 7, y: y0 + rowH / 2 + 4, class: "v" }, o.fmt(it.value));
+    g.addEventListener("click", () => toggleState(it.key));
+    g.addEventListener("pointermove", e => { linkHover(it.key); showTip(it.tip, e); });
+    g.addEventListener("pointerleave", () => { linkHover(null); hideTip(); });
+  });
+}
+
+/* ---------- chart: bubble (delivery) ---------- */
+function bubble(host, pts) {
+  host.innerHTML = "";
+  const W = 760, H = 380, m = { l: 54, r: 20, t: 16, b: 44 }, s = mk(W, H, "Delivery days against review score by state"); host.appendChild(s);
+  if (!pts.length) { add(s, "text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, "No state has 150 orders in this period."); return; }
+  const xs = pts.map(p => p.d), ys = pts.map(p => p.r), x0 = Math.floor(Math.min(...xs) - 1), x1 = Math.ceil(Math.max(...xs) + 1), y0 = Math.floor(Math.min(...ys) * 10 - 1) / 10, y1 = Math.min(5, Math.ceil(Math.max(...ys) * 10 + 1) / 10);
+  const X = v => m.l + (W - m.l - m.r) * (v - x0) / (x1 - x0), Y = v => H - m.b - (H - m.t - m.b) * (v - y0) / (y1 - y0);
+  for (let v = Math.ceil(x0 / 2) * 2; v <= x1; v += 2) { add(s, "line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }); add(s, "text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, v); }
+  const ys2 = []; for (let v = Math.ceil(y0 * 5) / 5; v <= y1 + 1e-9; v += 0.2) ys2.push(v);
+  ys2.forEach(v => { add(s, "line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }); add(s, "text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, v.toFixed(1)); });
+  add(s, "text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, "Average delivery days");
+  add(s, "text", { x: 14, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, "Average review");
+  const lr = pts.map(p => p.late), lo = Math.min(...lr), hi = Math.max(...lr), mo = Math.max(...pts.map(p => p.o));
+  [...pts].sort((a, b) => b.o - a.o).forEach(p => {
+    const r = 7 + 22 * Math.sqrt(p.o / mo), cx = X(p.d), cy = Y(p.r), sel = S.sel.has(p.s), col = ramp("r", hi === lo ? .5 : (p.late - lo) / (hi - lo));
+    const g = add(s, "g", { class: "click tile", "data-s": p.s });
+    add(g, "circle", { cx, cy, r, fill: col.bg, stroke: sel ? "var(--ink)" : "var(--card)", "stroke-width": sel ? 3 : 1.5, opacity: S.sel.size && !sel ? .6 : .95 });
+    if (r > 11) add(g, "text", { x: cx, y: cy + 4, "text-anchor": "middle", style: `fill:${col.light ? "var(--ink)" : "#fff"};font-weight:700;font-size:10px` }, p.s);
+    else add(g, "text", { x: cx + r + 3, y: cy + 4, style: "font-size:10px" }, p.s);
+    g.addEventListener("click", () => toggleState(p.s));
+    g.addEventListener("pointermove", e => { linkHover(p.s); showTip(`<b>${NAMES[p.s]}</b><br>${p.d.toFixed(1)} days, review ${p.r.toFixed(2)}<br>Late rate ${pct(p.late)}, ${nf.format(p.o)} orders`, e); });
+    g.addEventListener("pointerleave", () => { linkHover(null); hideTip(); });
+  });
+}
+
+/* ---------- chart: opportunity matrix ---------- */
+function matrix(host, rows) {
+  host.innerHTML = "";
+  const W = 720, H = 400, m = { l: 74, r: 24, t: 16, b: 44 }, s = mk(W, H, "Segments by average spend and days since last order"); host.appendChild(s);
+  const pts = rows.map(r => ({ ...r, x: sd(r.rec, r.c), y: sd(r.rev, r.c) })), xm = niceScale(Math.max(...pts.map(p => p.x), 1), 4), ym = niceScale(Math.max(...pts.map(p => p.y), 1), 4);
+  const X = v => m.l + (W - m.l - m.r) * v / xm.max, Y = v => H - m.b - (H - m.t - m.b) * v / ym.max, mc = Math.max(...pts.map(p => p.c), 1);
+  for (let v = 0; v <= xm.max + 1e-9; v += xm.step) { add(s, "line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }); add(s, "text", { x: X(v), y: H - m.b + 16, "text-anchor": "middle" }, Math.round(v)); }
+  for (let v = 0; v <= ym.max + 1e-9; v += ym.step) { add(s, "line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }); add(s, "text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, "R$ " + Math.round(v)); }
+  add(s, "rect", { x: X(xm.max * .6), y: Y(ym.max * .98), width: X(xm.max) - X(xm.max * .6), height: Y(ym.max * .42) - Y(ym.max * .98), rx: 10, fill: "var(--hi)", opacity: .08 });
+  add(s, "text", { x: X(xm.max) - 8, y: Y(ym.max * .98) + 16, "text-anchor": "end", style: "font-weight:600" }, "High spend, gone quiet");
+  add(s, "text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, "Average days since last order");
+  add(s, "text", { x: 14, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, "Average spend per customer");
+  pts.forEach(p => {
+    const r = 8 + 24 * Math.sqrt(p.c / mc), hi = p.seg === SEG_HI, sel = p.seg === S.seg, cx = X(p.x), cy = Y(p.y), g = add(s, "g", { class: "click" });
+    add(g, "circle", { cx, cy, r, fill: hi ? "var(--hi)" : "var(--c1)", opacity: .88, stroke: sel ? "var(--ink)" : "var(--card)", "stroke-width": sel ? 3 : 1.5 });
+    const right = cx > W - 190;
+    add(g, "text", { x: cx + (right ? -(r + 6) : r + 6), y: cy + (p.seg === "Repeat Buyers" ? 22 : 4), "text-anchor": right ? "end" : "start", class: "v" }, p.seg);
+    g.addEventListener("click", () => { S.seg = p.seg; render(); });
+    g.addEventListener("pointermove", e => showTip(`<b>${p.seg}</b><br>${nf.format(p.c)} customers<br>R$ ${p.y.toFixed(0)} average spend<br>${Math.round(p.x)} days since last order`, e));
+    g.addEventListener("pointerleave", hideTip);
+  });
+}
+
+/* ---------- chart: treemap ---------- */
+function squarify(items, x, y, w, h) {
+  const out = []; let rest = items.slice(), cx = x, cy = y, cw = w, ch = h;
+  while (rest.length) {
+    const side = Math.min(cw, ch), scale = (cw * ch) / rest.reduce((a, b) => a + b.value, 0);
+    const worst = r => { const ar = r.map(i => i.value * scale), sm = ar.reduce((a, b) => a + b, 0), mx = Math.max(...ar), mn = Math.min(...ar); return Math.max(side * side * mx / (sm * sm), sm * sm / (side * side * mn)); };
+    let row = [rest[0]], i = 1; while (i < rest.length) { const nr = row.concat(rest[i]); if (worst(nr) <= worst(row)) { row = nr; i++; } else break; }
+    const area = row.reduce((a, b) => a + b.value * scale, 0);
+    if (cw >= ch) { const rw = area / ch; let yy = cy; row.forEach(it => { const hh = it.value * scale / rw; out.push({ ...it, x: cx, y: yy, w: rw, h: hh }); yy += hh; }); cx += rw; cw -= rw; }
+    else { const rh = area / cw; let xx = cx; row.forEach(it => { const ww = it.value * scale / rh; out.push({ ...it, x: xx, y: cy, w: ww, h: rh }); xx += ww; }); cy += rh; ch -= rh; }
+    rest = rest.slice(row.length);
+  }
+  return out;
+}
+function treemap(host, rows, tot) {
+  host.innerHTML = ""; const W = 520, H = 360, s = mk(W, H, "Revenue share by segment"); host.appendChild(s);
+  const items = rows.filter(r => r.rev > 0).map(r => ({ seg: r.seg, value: r.rev, c: r.c })), mx = items[0] ? items[0].value : 1;
+  squarify(items, 0, 0, W, H).forEach(t => {
+    const hi = t.seg === SEG_HI, sel = t.seg === S.seg, col = hi ? { bg: "var(--hi)", light: false } : ramp("w", 0.35 + 0.65 * t.value / mx), g = add(s, "g", { class: "click" });
+    add(g, "rect", { x: t.x + 1.5, y: t.y + 1.5, width: Math.max(0, t.w - 3), height: Math.max(0, t.h - 3), rx: 8, fill: col.bg, stroke: sel ? "var(--ink)" : "transparent", "stroke-width": 3 });
+    if (t.w > 70 && t.h > 38) { const tc = hi || !col.light ? "#fff" : "var(--ink)"; add(g, "text", { x: t.x + 10, y: t.y + 22, style: `fill:${tc};font-weight:700;font-size:12px` }, t.seg.length > t.w / 7 ? t.seg.slice(0, Math.floor(t.w / 7)) + "…" : t.seg); add(g, "text", { x: t.x + 10, y: t.y + 38, style: `fill:${tc};font-size:11px` }, pct(t.value / tot)); }
+    g.addEventListener("click", () => { S.seg = t.seg; render(); });
+    g.addEventListener("pointermove", e => showTip(`<b>${t.seg}</b><br>${money(t.value)} (${pct(t.value / tot)})<br>${nf.format(t.c)} customers`, e));
+    g.addEventListener("pointerleave", hideTip);
+  });
+}
+
+/* ---------- chart: review columns ---------- */
+function colChart(host, items) {
+  host.innerHTML = "";
+  const W = 360, H = 340, m = { l: 34, r: 10, t: 24, b: 34 }, s = mk(W, H, "Average review, on-time and late orders"); host.appendChild(s);
+  const y = v => H - m.b - (H - m.t - m.b) * v / 5;
+  for (let v = 0; v <= 5; v++) { add(s, "line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }); add(s, "text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, v); }
+  const bw = 90, gap = (W - m.l - m.r - bw * items.length) / (items.length + 1);
+  items.forEach((it, i) => {
+    const x0 = m.l + gap + i * (bw + gap), h = (H - m.t - m.b) * it.value / 5, yb = H - m.b, g = add(s, "g");
+    add(g, "path", { d: `M${x0} ${yb} V${yb - h + 6} Q${x0} ${yb - h} ${x0 + 6} ${yb - h} H${x0 + bw - 6} Q${x0 + bw} ${yb - h} ${x0 + bw} ${yb - h + 6} V${yb} Z`, fill: it.color });
+    add(g, "text", { x: x0 + bw / 2, y: yb - h - 8, "text-anchor": "middle", class: "v", style: "font-size:15px" }, it.value ? it.value.toFixed(2) : "n/a");
+    add(g, "text", { x: x0 + bw / 2, y: H - 12, "text-anchor": "middle" }, it.label);
+    g.addEventListener("pointermove", e => showTip(`<b>${it.label}</b><br>${it.value.toFixed(2)} average review<br>${nf.format(it.n)} reviewed orders`, e));
+    g.addEventListener("pointerleave", hideTip);
+  });
+}
+
+/* ---------- pages ---------- */
+function kpi(l, v, s, o = {}) {
+  const spark = o.spark ? sparkSvg(o.spark, o.color || "var(--c1)") : "";
+  return `<div class="kpi${o.hi ? " hi" : ""}"><div class="kl">${l}</div>${spark}<div class="kv" ${o.id ? `id="${o.id}"` : ""}>${v}</div><div class="ks">${s}</div></div>`;
+}
+function sparkSvg(vals, color) {
+  const mx = Math.max(...vals, 1e-9), mn = Math.min(...vals), w = 70, h = 26, p = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 3 - (h - 6) * (v - mn) / ((mx - mn) || 1)).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function renderOverview() {
+  const A = agg(rowsO()), C = custs(), M = METRICS[S.metric];
+  const sr = monthSeries("revenue").map(p => p.y), so = monthSeries("orders").map(p => p.y), sa = monthSeries("aov").map(p => p.y), sl = monthSeries("late").map(p => p.y);
+  $("#kpis").innerHTML =
+    kpi("Revenue", "", rangeTxt(), { id: "k1", spark: sr }) + kpi("Orders", "", scope(), { id: "k2", spark: so }) + kpi("Order value", "", "average per order", { id: "k3", spark: sa }) +
+    kpi("Customers*", "", "unique, all months", { id: "k4" }) + kpi("Repeat rate*", "", nf.format(C.r) + " ordered again", { id: "k5", hi: true }) + kpi("Late deliveries", "", nf.format(A.late) + " orders", { id: "k6", spark: sl, color: "var(--risk)" });
+  animNum($("#k1"), A.rev, moneyBig); animNum($("#k2"), A.o, v => nf.format(Math.round(v))); animNum($("#k3"), sd(A.rev, A.o), v => "R$ " + v.toFixed(2));
+  animNum($("#k4"), C.c, v => nf.format(Math.round(v))); animNum($("#k5"), sd(C.r, C.c), v => pct(v)); animNum($("#k6"), sd(A.late, A.o), v => pct(v));
+  const tm = M.time ? S.metric : "revenue", T = METRICS[tm], pts = monthSeries(tm);
+  $("#tlTitle").textContent = T.label + " by month"; $("#tlSub").textContent = (M.time ? "" : "Repeat rate is a lifetime figure, so the timeline shows revenue. ") + "Drag across the chart to pick a period. " + scope() + ".";
+  timeline($("#tl"), pts, { color: T.ramp === "r" ? "var(--risk)" : "var(--c1)", fmt: T.fmt, tick: v => tm === "late" ? (v * 100).toFixed(0) + "%" : tm === "review" ? v.toFixed(1) : tm === "days" ? v.toFixed(0) : compact(v), name: T.label, label: T.label + " by month", brush: true, minMax: tm === "late" ? .05 : 0, inRange: i => pts[i].m >= S.from && pts[i].m <= S.to, onBrush: (a, b) => { S.from = a; S.to = b; syncUI(); render(); } });
+  const st = stateStats();
+  $("#mapTitle").textContent = "Brazil by " + M.label.toLowerCase(); tileMap($("#map"), st, S.metric);
+  const top = st.filter(x => x.v[S.metric] != null && (["revenue", "orders", "aov", "repeat"].includes(S.metric) || x.o >= 300)).sort((a, b) => b.v[S.metric] - a.v[S.metric]).slice(0, 10);
+  $("#rankTitle").textContent = "Top states by " + M.label.toLowerCase();
+  ranked($("#rank"), top.map((x, i) => ({ key: x.s, value: x.v[S.metric], color: S.sel.size ? (S.sel.has(x.s) ? "var(--c1)" : "var(--mute)") : i === 0 ? "var(--hi)" : "var(--c1)", tip: `<b>${NAMES[x.s]}</b><br>${M.label}: ${M.fmt(x.v[S.metric])}<br>${money(x.rev)} revenue` })), { fmt: M.fmt, label: "Top states" });
+  const sg = segAgg(), tc = sg.reduce((a, b) => a + b.c, 0), two = sg.filter(r => r.seg === "Repeat Buyers").reduce((a, b) => a + b.c, 0), three = sg.filter(r => ["Champions", "Loyal (cooling)"].includes(r.seg)).reduce((a, b) => a + b.c, 0);
+  $("#fnSub").textContent = "How many customers come back, " + scope();
+  const step = (l, v, cls) => `<div class="fn"><div class="fl">${l}</div><div class="fbar"><span class="${cls || ""}" style="width:${Math.max(1.5, 100 * v / (tc || 1))}%"></span></div><div class="fv">${nf.format(v)} <span class="note">${pct(sd(v, tc), v / (tc || 1) < .01 ? 2 : 1)}</span></div></div>`;
+  $("#funnel").innerHTML = step("Placed an order", tc) + step("Ordered again", two + three, "h") + step("Ordered 3+ times", three) + `<p class="note" style="margin-top:12px"><b style="color:var(--hi);font-family:var(--display);font-size:20px">${pct(1 - sd(two + three, tc))}</b> of customers never came back for a second order.</p>`;
+  const all = st.slice().sort((a, b) => b.rev - a.rev), tot = all.reduce((a, b) => a + b.rev, 0), t3 = all.slice(0, 3), selRev = all.filter(x => inSel(x.s)).reduce((a, b) => a + b.rev, 0);
+  $("#insO").innerHTML =
+    `<li class="hi">Only <b>${pct(sd(C.r, C.c))}</b> of customers in ${scope()} ordered more than once. Growth comes from new customers, not returning ones.</li>` +
+    (S.sel.size === 0 ? `<li>${t3.map(x => x.s).join(", ")} bring <b>${pct(sd(t3.reduce((a, b) => a + b.rev, 0), tot), 0)}</b> of revenue. ${all[0].s} alone is <b>${pct(sd(all[0].rev, tot), 0)}</b>.</li>` : `<li>${scope()} account for <b>${pct(sd(selRev, tot))}</b> of revenue in ${rangeTxt()}.</li>`) +
+    `<li>Late deliveries are <b>${pct(sd(A.late, A.o))}</b> of orders and average <b>${sd(A.lrs, A.lrn).toFixed(2)}</b> stars, against <b>${sd(A.ors, A.orn).toFixed(2)}</b> for on-time orders.</li>` +
+    `<li class="note" style="padding-left:16px">* Customers and repeat rate count each customer once across all months and follow the state filter only.</li>`;
+  const pick = [...S.sel].slice(0, 4), card = $("#cmpCard");
+  if (pick.length >= 2) {
+    card.style.display = ""; $("#cmpSub").textContent = "Selected states side by side, " + rangeTxt();
+    const rows = [["Revenue", x => money(x.rev)], ["Orders", x => nf.format(x.o)], ["Order value", x => x.o ? "R$ " + (x.rev / x.o).toFixed(0) : "n/a"], ["Customers", x => nf.format(x.c)], ["Repeat rate", x => pct(sd(x.rep, x.c))], ["Late rate", x => x.o ? pct(x.late / x.o) : "n/a"], ["Review", x => x.rn ? (x.rs / x.rn).toFixed(2) : "n/a"], ["Delivery days", x => x.dn ? (x.dd / x.dn).toFixed(1) : "n/a"]];
+    $("#cmp").innerHTML = `<tr><th>Metric</th>${pick.map(s => `<th>${NAMES[s]}</th>`).join("")}</tr>` + rows.map(r => `<tr><td>${r[0]}</td>${pick.map(s => `<td>${r[1](st.find(x => x.s === s))}</td>`).join("")}</tr>`).join("");
+  } else card.style.display = "none";
+}
+
+function renderSegments() {
+  const rows = segAgg(), tot = rows.reduce((a, b) => a + b.rev, 0), totC = rows.reduce((a, b) => a + b.c, 0);
+  matrix($("#matrix"), rows); treemap($("#tree"), rows, tot);
+  const cur = rows.find(r => r.seg === S.seg) || rows[0];
+  if (cur) {
+    $("#sgTitle").textContent = cur.seg; $("#sgSub").textContent = "Selected segment, " + scope();
+    $("#sgDetail").innerHTML = `<div class="kpis n4" style="grid-template-columns:1fr 1fr;margin:0;gap:12px">${kpi("Customers", nf.format(cur.c), pct(sd(cur.c, totC)) + " of all")}${kpi("Revenue", moneyBig(cur.rev), pct(sd(cur.rev, tot)) + " of all", { hi: cur.seg === SEG_HI })}${kpi("Average spend", "R$ " + sd(cur.rev, cur.c).toFixed(0), "per customer")}${kpi("Days since order", Math.round(sd(cur.rec, cur.c)), "average")}</div>`;
+    $("#sgNote").textContent = cur.seg === SEG_HI ? "Customers who spent well once and never came back. The best target for a win-back campaign." : "";
+  }
+  $("#sgTable").innerHTML = `<tr><th>Segment</th><th>Customers</th><th>% rev</th><th>Avg spend</th><th>Days</th></tr>` + rows.map(r => `<tr class="click${r.seg === S.seg ? " sel" : ""}" data-seg="${r.seg}"><td>${r.seg}</td><td>${nf.format(r.c)}</td><td>${pct(sd(r.rev, tot))}</td><td>R$ ${sd(r.rev, r.c).toFixed(0)}</td><td>${Math.round(sd(r.rec, r.c))}</td></tr>`).join("");
+  $$("#sgTable tr[data-seg]").forEach(tr => tr.onclick = () => { S.seg = tr.dataset.seg; render(); });
+  const hv = rows.filter(r => r.seg === SEG_HI || r.seg === "New High-Value"), rep = rows.filter(r => ["Repeat Buyers", "Champions", "Loyal (cooling)"].includes(r.seg));
+  $("#insS").innerHTML = `<li class="hi">The two high-value one-time segments are <b>${pct(sd(hv.reduce((a, b) => a + b.c, 0), totC))}</b> of customers and <b>${pct(sd(hv.reduce((a, b) => a + b.rev, 0), tot))}</b> of revenue.</li><li>Customers who ordered more than once are <b>${pct(sd(rep.reduce((a, b) => a + b.c, 0), totC))}</b> of customers and <b>${pct(sd(rep.reduce((a, b) => a + b.rev, 0), tot))}</b> of revenue.</li><li class="note" style="padding-left:16px">Segment names and thresholds are my own definitions from recency, frequency and spend quintiles.</li>`;
+}
+
+function renderRetention() {
+  const vals = []; D.cohorts.forEach(c => D.matrix[c].forEach(v => { if (v != null) vals.push(v); }));
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length, m1 = D.cohorts.map(c => D.matrix[c][0]).filter(v => v != null), mx = Math.max(...vals), top = Math.max(0.75, Math.ceil(mx * 10) / 10), C = custs();
+  $("#rKpis").innerHTML = kpi("Average monthly return", mean(vals).toFixed(2) + "%", "months 1 to 12, all cohorts") + kpi("Month 1 return", mean(m1).toFixed(2) + "%", "average across cohorts") + kpi("Best single cell", mx.toFixed(2) + "%", "of a cohort in one month") + kpi("Ever ordered again", pct(sd(C.r, C.c)), scope(), { hi: true });
+  const colMean = Array.from({ length: 12 }, (_, i) => { const a = D.cohorts.map(c => D.matrix[c][i]).filter(v => v != null); return a.length ? mean(a) : 0; });
+  let h = `<tr><th></th>${Array.from({ length: 12 }, (_, i) => `<th>M${i + 1}</th>`).join("")}</tr>`;
+  D.cohorts.forEach((c, ri) => {
+    if (D.matrix[c].every(v => v == null)) return;
+    h += `<tr><th class="r">${ml(c)}</th>` + D.matrix[c].map((v, i) => { if (v == null) return `<td class="na"></td>`; const k = ramp("w", v / top); return `<td data-r="${ri}" data-c="${i}" data-t="${ml(c)} cohort, month ${i + 1}: ${v.toFixed(2)}%" style="background:${k.bg};color:${k.light ? "var(--ink)" : "#fff"}">${v.toFixed(1)}</td>`; }).join("") + `</tr>`;
+  });
+  h += `<tr class="avg"><th class="r">Average</th>${colMean.map((v, i) => { const k = ramp("w", v / top); return `<td data-c="${i}" data-t="Average, month ${i + 1}: ${v.toFixed(2)}%" style="background:${k.bg};color:${k.light ? "var(--ink)" : "#fff"}">${v.toFixed(2)}</td>`; }).join("")}</tr>`;
+  $("#heat").innerHTML = h; $("#heat").classList.toggle("nonum", !$("#showNum").checked); $("#heatMax").textContent = top.toFixed(1) + "% or more";
+  $$("#heat td[data-t]").forEach(td => {
+    td.onpointermove = e => { showTip(td.dataset.t, e); $$("#heat td").forEach(x => x.classList.toggle("hc", x === td)); };
+    td.onpointerleave = () => { hideTip(); $$("#heat td.hc").forEach(x => x.classList.remove("hc")); };
+  });
+  const pts = colMean.map((v, i) => ({ lab: "M" + (i + 1), m: "", y: v }));
+  timeline($("#curve"), pts, { color: "var(--c1)", fmt: v => v.toFixed(2) + "%", tick: v => v.toFixed(1) + "%", name: "Average return", label: "Average return by months since first order", minMax: .5, noPeak: true });
+  $("#insR").innerHTML = `<li class="hi">In a typical month, only about <b>${(mean(vals) * 10).toFixed(1)} in 1,000</b> customers from a cohort order again.</li><li>Return rates sit between <b>${Math.min(...vals).toFixed(2)}%</b> and <b>${mx.toFixed(2)}%</b> in every cohort, and newer cohorts show no clear improvement over older ones.</li><li>Month 1 is slightly higher in several cohorts, so a first follow-up soon after the first order is the most promising place to test retention offers.</li>`;
+}
+
+function renderDelivery() {
+  const A = agg(rowsO()), lr = sd(A.lrs, A.lrn), or = sd(A.ors, A.orn);
+  $("#dKpis").innerHTML = kpi("Late deliveries", pct(sd(A.late, A.o)), nf.format(A.late) + " of " + nf.format(A.o) + " orders", { color: "var(--risk)" }) + kpi("Review, on-time orders", or.toFixed(2), "average out of 5") + kpi("Review, late orders", lr.toFixed(2), "average out of 5", { hi: true }) + kpi("Delivery time", sd(A.dd, A.dn).toFixed(1) + " days", "purchase to delivery");
+  const st = stateStats(), bp = st.filter(x => x.o >= 150 && x.rn && x.dn).map(x => ({ s: x.s, o: x.o, d: sd(x.dd, x.dn), r: sd(x.rs, x.rn), late: sd(x.late, x.o) }));
+  bubble($("#bubble"), bp);
+  colChart($("#revCols"), [{ label: "On time", value: or, n: A.orn, color: "var(--c1)" }, { label: "Late", value: lr, n: A.lrn, color: "var(--risk)" }]);
+  const pts = monthSeries("late"); $("#lateSub").textContent = "Orders delivered after the estimated date, " + scope() + ". Drag to pick a period.";
+  timeline($("#lateTl"), pts, { color: "var(--risk)", fmt: v => pct(v), tick: v => (v * 100).toFixed(0) + "%", name: "Late rate", label: "Late delivery rate by month", brush: true, minMax: .05, inRange: i => pts[i].m >= S.from && pts[i].m <= S.to, onBrush: (a, b) => { S.from = a; S.to = b; syncUI(); render(); } });
+  const sl = st.filter(x => x.o >= 300 && x.dn).map(x => ({ ...x, d: sd(x.dd, x.dn) })).sort((a, b) => b.d - a.d).slice(0, 6);
+  ranked($("#slow"), sl.map((x, i) => ({ key: x.s, value: x.d, color: S.sel.size ? (S.sel.has(x.s) ? "var(--c1)" : "var(--mute)") : i === 0 ? "var(--hi)" : "var(--c1)", tip: `<b>${NAMES[x.s]}</b><br>${x.d.toFixed(1)} days<br>${nf.format(x.o)} orders` })), { fmt: v => v.toFixed(1) + " d", label: "Slowest states" });
+  $("#insD").innerHTML = `<li class="hi">Late orders score <b>${lr.toFixed(2)}</b> on average, <b>${(or - lr).toFixed(2)}</b> points below on-time orders.</li><li>${sl.length ? `<b>${NAMES[sl[0].s]}</b> is the slowest large state at <b>${sl[0].d.toFixed(1)}</b> days on average.` : "No state has 300 orders in this period."}</li><li>Review scores and lateness move together here. This data cannot show that lateness alone causes the lower scores.</li>`;
+}
+
+function renderWhatIf() {
+  const C = custs(), A = agg(rowsO({ allMonths: true })), aov = sd(A.rev, A.o), cur = sd(C.r, C.c), pp = +$("#pp").value, ex = C.c * pp / 100, exr = ex * aov;
+  $("#w1Sub").textContent = `For ${scope()}: ${nf.format(C.c)} customers, repeat rate ${pct(cur)}, average order R$ ${aov.toFixed(2)}.`;
+  $("#w1Val").textContent = pp.toFixed(1) + " points"; animNum($("#w1Out"), exr, money);
+  $("#w1Det").textContent = `About ${nf.format(Math.round(ex))} more repeat customers. Repeat rate goes from ${pct(cur)} to ${pct(cur + pp / 100)}, which is ${pct(sd(exr, A.rev))} of revenue to date.`;
+  const p1 = Array.from({ length: 21 }, (_, i) => ({ lab: (i / 2).toFixed(1), m: "", y: C.c * (i / 2) / 100 * aov }));
+  timeline($("#curve1"), p1, { color: "var(--c1)", fmt: money, tick: compact, name: "Extra revenue", label: "Extra revenue by repeat-rate increase", noPeak: true, mark: Math.round(pp * 2) });
+  const lap = segAgg().find(r => r.seg === SEG_HI) || { c: 0, rev: 0 }, wb = +$("#wb").value, won = lap.c * wb / 100, avg = sd(lap.rev, lap.c);
+  $("#w2Sub").textContent = `For ${scope()}: ${nf.format(lap.c)} lapsed high-value customers, average spend R$ ${avg.toFixed(0)}.`;
+  $("#w2Val").textContent = wb + "%"; animNum($("#w2Out"), won * avg, money);
+  $("#w2Det").textContent = `About ${nf.format(Math.round(won))} customers return and spend what they spent before.`;
+  const p2 = Array.from({ length: 21 }, (_, i) => ({ lab: i + "%", m: "", y: lap.c * i / 100 * avg }));
+  timeline($("#curve2"), p2, { color: "var(--c1)", fmt: money, tick: compact, name: "Extra revenue", label: "Extra revenue by win-back rate", noPeak: true, mark: wb });
+}
+function renderStatic() {
+  $("#sc1").innerHTML = `<tr><th>Repeat rate increase</th><th>New repeat customers</th><th>Extra revenue</th></tr>` + D.scen.map(r => `<tr><td>+${r.uplift_pp} point${r.uplift_pp > 1 ? "s" : ""}</td><td>${nf.format(r.new_repeat_customers)}</td><td>${money(r.extra_revenue)}</td></tr>`).join("");
+  $("#sc2").innerHTML = `<tr><th>Win-back rate</th><th>Customers back</th><th>Extra revenue</th></tr>` + D.winback.map(r => `<tr><td>${r.winback_rate_pct}%</td><td>${nf.format(r.customers_won_back)}</td><td>${money(r.extra_revenue)}</td></tr>`).join("");
+}
+
+/* ---------- shell ---------- */
+const PAGES = { overview: ["Command center", "Revenue, customers and delivery in one view. Click states, drag a period, switch the metric."], segments: ["Customer segments", "Who spends, who has gone quiet, and where a win-back campaign would pay off."], retention: ["Retention heatmap", "How many customers from each month come back, month after month."], delivery: ["Delivery and reviews", "How speed and late orders connect to customer satisfaction."], "what-if": ["What-if revenue", "Move the sliders to size the prize from better retention."] };
+function syncUI() {
+  $("#chips").innerHTML = [...S.sel].map(s => `<button class="chip" data-s2="${s}" type="button" aria-label="Remove ${NAMES[s]}">${s} <i>✕</i></button>`).join("");
+  $$("#chips .chip").forEach(b => b.onclick = () => toggleState(b.dataset.s2));
+  $("#chipHint").style.display = S.sel.size ? "none" : "";
+  $("#mFrom").value = S.from; $("#mTo").value = S.to;
+}
+function setTab(t, fromHash) {
+  if (!PAGES[t]) t = "overview"; S.tab = t;
+  $$("section.page").forEach(p => p.classList.toggle("on", p.id === "p-" + t));
+  $$(".nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  $("#pgTitle").textContent = PAGES[t][0]; $("#pgSub").textContent = PAGES[t][1]; $("#metricSeg").style.display = t === "overview" ? "" : "none";
+  if (!fromHash) { try { history.replaceState(null, "", "#" + t); } catch (e) { location.hash = t; } }
+  render();
+}
+function render() { hideTip(); ({ overview: renderOverview, segments: renderSegments, retention: renderRetention, delivery: renderDelivery, "what-if": renderWhatIf })[S.tab](); }
+function initUI() {
+  $("#metricSeg").innerHTML = Object.entries(METRICS).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === S.metric}">${m.label}</button>`).join("");
+  $$("#metricSeg button").forEach(b => b.onclick = () => { S.metric = b.dataset.m; $$("#metricSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+  const opts = FM.map(m => `<option value="${m}">${ml(m)}</option>`).join(""); $("#mFrom").innerHTML = opts; $("#mTo").innerHTML = opts;
+  $("#mFrom").onchange = e => { S.from = e.target.value; if (S.from > S.to) S.to = S.from; syncUI(); render(); };
+  $("#mTo").onchange = e => { S.to = e.target.value; if (S.to < S.from) S.from = S.to; syncUI(); render(); };
+  const reset = () => { S.sel.clear(); S.from = FM[0]; S.to = FM[FM.length - 1]; S.seg = SEG_HI; syncUI(); render(); };
+  $("#reset").onclick = reset; document.addEventListener("keydown", e => { if (e.key === "Escape") reset(); });
+  $("#theme").onclick = () => { const dark = css("color-scheme") === "dark" || document.documentElement.dataset.theme === "dark"; const next = dark ? "light" : "dark"; document.documentElement.dataset.theme = next; try { localStorage.setItem("olist-theme", next); } catch (e) {} RAMPS = null; render(); };
+  try { const t = localStorage.getItem("olist-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $("#pp").oninput = renderWhatIf; $("#wb").oninput = renderWhatIf; $("#showNum").onchange = () => $("#heat").classList.toggle("nonum", !$("#showNum").checked);
+  $$(".nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  addEventListener("hashchange", () => setTab(location.hash.slice(1) || "overview", true));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { RAMPS = null; render(); });
+}
+initUI(); renderStatic(); syncUI(); setTab(location.hash.slice(1) || "overview", true);
+</script>
+</body>
+</html>
