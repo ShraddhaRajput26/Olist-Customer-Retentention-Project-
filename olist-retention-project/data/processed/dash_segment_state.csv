@@ -1,0 +1,197 @@
+segment,customer_state,customers,revenue,recency_sum
+Champions,BA,8,3823.18,875
+Champions,CE,1,515.55,26
+Champions,DF,3,1282.6299999999999,464
+Champions,ES,2,1398.64,267
+Champions,GO,4,2040.6200000000001,340
+Champions,MA,1,603.9,151
+Champions,MG,20,8696.61,2742
+Champions,MT,1,297.96000000000004,138
+Champions,PA,1,435.5700000000001,194
+Champions,PB,1,1056.33,112
+Champions,PE,2,2217.3500000000004,97
+Champions,PI,1,158.60000000000002,27
+Champions,PR,3,917.79,368
+Champions,RJ,26,14553.24,3476
+Champions,RO,2,912.83,284
+Champions,RS,7,9078.369999999999,455
+Champions,SC,2,1182.26,103
+Champions,SP,72,36295.41,8340
+Lapsed High-Value (one-time),AC,24,8557.16,9778
+Lapsed High-Value (one-time),AL,100,39698.15,39796
+Lapsed High-Value (one-time),AM,28,7998.900000000001,11741
+Lapsed High-Value (one-time),AP,13,5060.2699999999995,5582
+Lapsed High-Value (one-time),BA,536,167549.27,213071
+Lapsed High-Value (one-time),CE,275,97354.84,108066
+Lapsed High-Value (one-time),DF,294,97854.81,112613
+Lapsed High-Value (one-time),ES,311,83858.27,121022
+Lapsed High-Value (one-time),GO,327,101750.88,129746
+Lapsed High-Value (one-time),MA,156,52322.22,60778
+Lapsed High-Value (one-time),MG,1661,495322.98,656514
+Lapsed High-Value (one-time),MS,102,41550.52,40004
+Lapsed High-Value (one-time),MT,159,62182.659999999996,62011
+Lapsed High-Value (one-time),PA,220,80266.76,88564
+Lapsed High-Value (one-time),PB,115,44755.33,46503
+Lapsed High-Value (one-time),PE,288,94639.31,109552
+Lapsed High-Value (one-time),PI,98,30606.62,41067
+Lapsed High-Value (one-time),PR,678,203896.1,267382
+Lapsed High-Value (one-time),RJ,2024,623054.86,789525
+Lapsed High-Value (one-time),RN,100,31093.13,40046
+Lapsed High-Value (one-time),RO,59,21565.72,23194
+Lapsed High-Value (one-time),RR,5,1145.03,2031
+Lapsed High-Value (one-time),RS,841,248579.81,333334
+Lapsed High-Value (one-time),SC,537,161478.4,213323
+Lapsed High-Value (one-time),SE,79,26450.06,32443
+Lapsed High-Value (one-time),SP,4689,1390321.98,1843416
+Lapsed High-Value (one-time),TO,59,21305.19,24587
+Lost / Dormant,AC,18,1348.41,7724
+Lost / Dormant,AL,79,6671.21,32695
+Lost / Dormant,AM,34,2491.64,14103
+Lost / Dormant,AP,9,773.88,3525
+Lost / Dormant,BA,747,57715.74,292146
+Lost / Dormant,CE,283,22714.76,111368
+Lost / Dormant,DF,433,32398.47,168714
+Lost / Dormant,ES,478,35871.0,185911
+Lost / Dormant,GO,427,32036.84,166732
+Lost / Dormant,MA,162,13208.869999999999,66253
+Lost / Dormant,MG,2753,201764.6,1090054
+Lost / Dormant,MS,137,10323.39,54159
+Lost / Dormant,MT,184,14324.25,72209
+Lost / Dormant,PA,203,15438.3,82417
+Lost / Dormant,PB,89,7617.87,36540
+Lost / Dormant,PE,323,26005.68,128558
+Lost / Dormant,PI,89,7613.72,35109
+Lost / Dormant,PR,1161,83008.01,471413
+Lost / Dormant,RJ,2993,227431.07,1185516
+Lost / Dormant,RN,96,7644.44,38023
+Lost / Dormant,RO,51,3948.98,22258
+Lost / Dormant,RR,14,930.57,6364
+Lost / Dormant,RS,1368,101378.3,542362
+Lost / Dormant,SC,864,61699.84,341966
+Lost / Dormant,SE,85,6890.75,35231
+Lost / Dormant,SP,9438,655967.41,3717012
+Lost / Dormant,TO,51,4102.65,20086
+Loyal (cooling),AM,1,518.5,558
+Loyal (cooling),DF,1,185.09,373
+Loyal (cooling),ES,4,1414.08,1374
+Loyal (cooling),GO,1,735.72,368
+Loyal (cooling),MG,6,3467.43,2199
+Loyal (cooling),MS,3,1072.02,1207
+Loyal (cooling),MT,1,191.1,374
+Loyal (cooling),PA,1,281.18,444
+Loyal (cooling),PB,1,214.97,379
+Loyal (cooling),PE,1,515.37,333
+Loyal (cooling),PI,1,839.62,331
+Loyal (cooling),PR,8,2595.85,3894
+Loyal (cooling),RJ,12,5232.18,4503
+Loyal (cooling),RS,8,5199.21,3429
+Loyal (cooling),SC,3,2677.19,1137
+Loyal (cooling),SP,19,4942.48,6758
+Needs Attention,AC,15,2877.5699999999997,3378
+Needs Attention,AL,70,13518.23,15065
+Needs Attention,AM,26,6965.0,5639
+Needs Attention,AP,18,4845.66,4138
+Needs Attention,BA,592,109806.71,130695
+Needs Attention,CE,234,39483.28,51649
+Needs Attention,DF,401,59991.28,88502
+Needs Attention,ES,375,52728.14,82133
+Needs Attention,GO,407,59282.08,89973
+Needs Attention,MA,146,31147.57,32257
+Needs Attention,MG,2166,340571.01,475717
+Needs Attention,MS,160,26559.08,34671
+Needs Attention,MT,185,31005.99,40579
+Needs Attention,PA,177,37459.11,38914
+Needs Attention,PB,104,21411.66,23073
+Needs Attention,PE,308,56276.96,67575
+Needs Attention,PI,100,17865.25,22050
+Needs Attention,PR,945,138281.16,207089
+Needs Attention,RJ,2302,367648.37,504680
+Needs Attention,RN,96,17108.62,21298
+Needs Attention,RO,42,7568.15,9281
+Needs Attention,RR,5,833.1800000000001,969
+Needs Attention,RS,954,151071.44,209088
+Needs Attention,SC,744,108191.14,163035
+Needs Attention,SE,52,12480.5,11529
+Needs Attention,SP,7401,1015803.78,1631287
+Needs Attention,TO,49,7847.39,10686
+New Customers,AC,2,151.14999999999998,160
+New Customers,AL,62,5295.78,6267
+New Customers,AM,24,1907.28,2086
+New Customers,AP,12,1147.17,1226
+New Customers,BA,635,49275.13,59657
+New Customers,CE,211,17310.61,20333
+New Customers,DF,474,34935.56,40487
+New Customers,ES,417,30591.44,39870
+New Customers,GO,364,27806.36,34625
+New Customers,MA,104,8738.73,10281
+New Customers,MG,2391,185173.0,218959
+New Customers,MS,150,11352.15,14300
+New Customers,MT,149,12211.47,13351
+New Customers,PA,119,9732.35,11511
+New Customers,PB,58,5032.55,4984
+New Customers,PE,259,21114.43,24887
+New Customers,PI,61,5577.93,5514
+New Customers,PR,1096,83303.85,99161
+New Customers,RJ,2418,184340.79,220992
+New Customers,RN,69,5708.31,6309
+New Customers,RO,20,1678.09,1643
+New Customers,RR,2,143.69,165
+New Customers,RS,1063,81902.48,98849
+New Customers,SC,664,51421.42,62265
+New Customers,SE,42,3691.45,3464
+New Customers,SP,10814,741105.58,945481
+New Customers,TO,50,4207.71,4064
+New High-Value,AC,13,4807.6,832
+New High-Value,AL,66,23080.39,6192
+New High-Value,AM,25,6256.74,2078
+New High-Value,AP,13,3709.0,1283
+New High-Value,BA,558,174743.26,50881
+New High-Value,CE,234,83509.76,22671
+New High-Value,DF,356,105547.28,31879
+New High-Value,ES,290,96073.09,25844
+New High-Value,GO,310,97611.61,28304
+New High-Value,MA,117,36652.63,10693
+New High-Value,MG,1703,497885.41,158873
+New High-Value,MS,114,39628.48,10372
+New High-Value,MT,149,53390.17,14153
+New High-Value,PA,181,62433.02,16404
+New High-Value,PB,126,54212.45,10595
+New High-Value,PE,334,98001.61,29152
+New High-Value,PI,106,39378.71,10230
+New High-Value,PR,747,230724.17,68841
+New High-Value,RJ,1786,522153.86,164712
+New High-Value,RN,93,35771.45,8531
+New High-Value,RO,49,18888.190000000002,4528
+New High-Value,RR,13,5223.8,1418
+New High-Value,RS,783,227175.42,74207
+New High-Value,SC,543,176988.83,49457
+New High-Value,SE,62,17448.46,4759
+New High-Value,SP,5583,1621630.06,504021
+New High-Value,TO,51,20154.46,5121
+Repeat Buyers,AC,4,1844.36,1372
+Repeat Buyers,AL,10,5932.03,2792
+Repeat Buyers,AM,2,1458.12,279
+Repeat Buyers,AP,1,605.83,361
+Repeat Buyers,BA,82,28666.91,19569
+Repeat Buyers,CE,19,5487.36,4580
+Repeat Buyers,DF,56,14051.35,12183
+Repeat Buyers,ES,50,15614.74,12578
+Repeat Buyers,GO,54,13474.91,11148
+Repeat Buyers,MA,12,4599.09,2741
+Repeat Buyers,MG,298,86635.76,68070
+Repeat Buyers,MS,15,3976.15,3690
+Repeat Buyers,MT,27,7832.26,6374
+Repeat Buyers,PA,20,5981.259999999999,5072
+Repeat Buyers,PB,10,3935.63,2150
+Repeat Buyers,PE,33,10170.97,8607
+Repeat Buyers,PI,8,3231.7200000000003,1988
+Repeat Buyers,PR,130,39575.590000000004,28601
+Repeat Buyers,RJ,352,110993.91,77656
+Repeat Buyers,RN,10,3402.35,2411
+Repeat Buyers,RO,7,2285.84,2104
+Repeat Buyers,RR,1,763.25,45
+Repeat Buyers,RS,143,37438.85,32675
+Repeat Buyers,SC,87,30753.69,17528
+Repeat Buyers,SE,7,3172.88,1575
+Repeat Buyers,SP,1128,304533.6,243066
+Repeat Buyers,TO,7,2389.9700000000003,1710
