@@ -42,7 +42,7 @@ olist-retention-project/
 ├── olist.db                  # SQLite database built from the raw CSVs
 ├── step1.ipynb               # SQL + Python analysis notebook
 ├── dashboard/
-│   ├── olist_retention_studio.html   # interactive web dashboard
+│   ├── index.html   # interactive web dashboard
 │   ├── olist_nude_theme.json         # Power BI theme
 │   ├── olist_measures.dax            # all Power BI measures
 │   └── olist_powerbi_build_guide.md  # 5-page Power BI build guide
