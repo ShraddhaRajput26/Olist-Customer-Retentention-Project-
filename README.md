@@ -76,7 +76,7 @@ olist-retention-project/
 
 ## Dashboard
 
-**Interactive web dashboard:** _add your published link here_
+**Interactive web dashboard:** _ https://shraddharajput26.github.io/Olist-Customer-Retentention-Project-/_
 
 Pages: Command center (KPIs, revenue timeline, Brazil tile map, top states, customer journey, state comparison), Customer segments (opportunity matrix, treemap), Retention heatmap, Delivery and reviews, What-if revenue.
 
